@@ -1580,5 +1580,6 @@
   "links": [{"label": "PR #281", "url": "https://github.com/yoursprerit/btc-range-model/pull/281"}]},
  {"version": "v2", "date": "2026-11-30", "kind": "ui",
   "title": "Pending exits flagged on Gold and ticker position cards",
-  "description": "In the Gold and ticker apps, a LONG position card whose exit has been decided (banner 'EXIT NEXT BAR') now shows a red 'awaiting execution' status line until the trade executes, so the exit is visible rather than only in the banner."}]
+  "description": "In the Gold and ticker apps, a LONG position card whose exit has been decided (banner 'EXIT NEXT BAR') now shows a red 'awaiting execution' status line until the trade executes, so the exit is visible rather than only in the banner.",
+  "links": [{"label": "PR #282", "url": "https://github.com/yoursprerit/btc-range-model/pull/282"}]}]
 }
