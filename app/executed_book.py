@@ -806,6 +806,34 @@ def exited_since_report(payload: dict | None, books: list[dict] | None) -> dict:
     return out
 
 
+def exiting_positions(payload: dict | None, books: list[dict] | None) -> dict:
+    """Held keys the LATEST published book that mentions them wants flat.
+
+    These are exits still waiting on (or not yet confirmed by) an execution
+    record: the position is still in the account, so the Current Positions
+    section keeps showing it — flagged — rather than hiding it because the
+    Targetbook no longer holds it.  Returns ``{key: {"as_of", "decision"}}``."""
+    payload = payload or {}
+    held = {(p.get("key") or p.get("symbol") or "")
+            for p in payload.get("positions") or []
+            if float(p.get("shares") or 0.0)}
+    held.discard("")
+    out: dict = {}
+    for book in sorted(books or [], key=lambda b: str(b.get("as_of") or "")):
+        weights = book.get("weights") or {}
+        acts = {a.get("key"): a for a in book.get("actions") or []
+                if isinstance(a, dict)}
+        for key in held:
+            if float(weights.get(key) or 0.0) > 0:
+                out.pop(key, None)
+                continue
+            a = acts.get(key)
+            if a is not None and not float(a.get("target") or 0.0):
+                out[key] = dict(as_of=str(book.get("as_of")),
+                                decision=a.get("decision") or a.get("action") or "")
+    return out
+
+
 def drop_exited(payload: dict | None, exited: dict) -> dict | None:
     """*payload* with the positions named in *exited* removed (a copy)."""
     if not payload or not exited:

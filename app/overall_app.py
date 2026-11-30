@@ -1107,7 +1107,8 @@ def _opened_line(r: dict, m: dict) -> str:
 
 
 def _render_current_positions(cp: dict, meta_by_key: dict, *,
-                              mark_label: str, broker: str = "IBKR") -> None:
+                              mark_label: str, broker: str = "IBKR",
+                              exiting: dict | None = None) -> None:
     """The executed book's holdings as per-instrument cards, grouped by parent
     signal — the same card grammar as *Live signal & positions* above, with the
     engine's entry bar swapped for the broker's average fill.
@@ -1216,6 +1217,12 @@ def _render_current_positions(cp: dict, meta_by_key: dict, *,
                         f"<b style='color:{_rlc}'>{_money(r['realized'], 2)}</b>"
                         f"<span style='color:#94a3b8'> · total "
                         f"{_money(r['pnl'] + r['realized'])}</span></div>")
+                _ex = (exiting or {}).get(r["key"])
+                if _ex:
+                    body.append(
+                        f"<div style='font-size:10.5px;font-weight:700;color:{C_EXIT};"
+                        f"margin-top:2px'>🚪 EXITING — book {_ex['as_of']}: "
+                        f"{_ex['decision']}; awaiting execution</div>")
                 if r["price_src"] == "report":
                     body.append(
                         "<div style='font-size:10.5px;color:#d97706;margin-top:2px'>"
@@ -2568,10 +2575,11 @@ with tab_live:
             # a rebalance whose record never landed leaves names the account
             # has since SOLD in it — drop what a newer, already-traded book
             # took flat, and say so below
+            # An exit stays VISIBLE until the account record shows it
+            # executed: a name the Targetbook no longer holds is still held.
             _cp_exited = ({} if _cp_is_wf
-                          else eb.exited_since_report(_cp_report, _cp_books))
-            _cp = eb.current_positions(eb.drop_exited(_cp_report, _cp_exited),
-                                       _cp_marks)
+                          else eb.exiting_positions(_cp_report, _cp_books))
+            _cp = eb.current_positions(_cp_report, _cp_marks)
             if _cp_is_c2:
                 st.caption(
                     "What the **Collective2 model account holds**, at the "
@@ -2618,18 +2626,20 @@ with tab_live:
                            "close**, so the P&L is as of that bar, not now.")
             if _cp_exited:
                 st.warning(
-                    "⚠️ Exited since this record — "
+                    "🚪 Exit pending — "
                     + "; ".join(
                         f"**{k}** (book {v['as_of']}: {v['decision']})"
                         for k, v in sorted(_cp_exited.items()))
-                    + ". A newer published book took "
+                    + ". The published book takes "
                     + ("this name" if len(_cp_exited) == 1 else "these names")
-                    + " flat and its rebalance has already run, but no newer "
-                      f"{_cp_broker} record has landed — so "
-                    + ("it is" if len(_cp_exited) == 1 else "they are")
-                    + " left out below.")
+                    + " flat, but the "
+                    + f"{_cp_broker} record still shows "
+                    + ("it" if len(_cp_exited) == 1 else "them")
+                    + " held, so "
+                    + ("it stays" if len(_cp_exited) == 1 else "they stay")
+                    + " below (flagged) until the sale is recorded.")
             _render_current_positions(_cp, by_key, mark_label=_cp_mark_lbl,
-                                      broker=_cp_broker)
+                                      broker=_cp_broker, exiting=_cp_exited)
             if _cp_is_c2 and _cp_report.get("net_liq"):
                 st.caption(_no_tex(
                     f"💵 C2 model-account value "

@@ -395,3 +395,20 @@ def test_opened_line_uses_only_the_sources_own_date():
     text = src.read_text()
     assert "engine_entry" not in text
     assert "not available" in text
+
+
+def test_exiting_positions_flags_pending_exit_but_keeps_it_held():
+    rep = _payload([_pos("ARTY", 356.0, 78.8), _pos("GRID", 100.0, 150.0)],
+                   as_of="2026-09-22")
+    books = [_book("2026-09-23", {"GRID": 0.3}, {"ARTY": "CLOSE", "GRID": "HOLD"})]
+    ex = eb.exiting_positions(rep, books)
+    assert set(ex) == {"ARTY"} and ex["ARTY"]["as_of"] == "2026-09-23"
+    # still a row in current_positions — nothing drops it
+    assert {r["key"] for r in eb.current_positions(rep, {})["rows"]} == {"ARTY", "GRID"}
+
+
+def test_exiting_positions_clears_on_reentry():
+    rep = _payload([_pos("ARTY", 356.0, 78.8)], as_of="2026-09-22")
+    books = [_book("2026-09-23", {}, {"ARTY": "CLOSE"}),
+             _book("2026-09-24", {"ARTY": 0.3}, {"ARTY": "BUY"})]
+    assert eb.exiting_positions(rep, books) == {}
