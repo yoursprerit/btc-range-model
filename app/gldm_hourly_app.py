@@ -1156,7 +1156,7 @@ def render_gldm_signatures(sigs, pos=None):
             st.dataframe(pd.DataFrame(disp[::-1]), hide_index=True, use_container_width=True)
 
 
-def position_panel(asset, col_container, end=None):
+def position_panel(asset, col_container, end=None, exit_label=None):
     """Rich open-position / last-trade card for one traded asset — same look &
     fields as the BTC app's MSTR / MSTU panels (LONG green card, or CLOSED
     win/loss card, or a FLAT card)."""
@@ -1202,6 +1202,9 @@ def position_panel(asset, col_container, end=None):
         else:
             _rows.append(("Exit", "signal-only — <b>no fixed stop</b>"))
         _rows.append(("Days held", f"{days}d"))
+        if exit_label:      # exit decided, not executed yet — still held
+            _rows.insert(0, ("Status", f"<b style='color:#dc2626'>🚪 {exit_label} "
+                                       "— awaiting execution</b>"))
         html = (
             f"<div style='background:#f0fdf4;border:2px solid #16a34a;border-radius:10px;padding:12px 14px;'>"
             f"<div style='font-size:13px;font-weight:700;color:#15803d;margin-bottom:6px;'>"
@@ -2102,6 +2105,7 @@ def render_live_dashboard(as_of_date=None, is_live=True):
         # evaluated at the close, so no provisional intraday cross is shown.
         dm = dual_ma_state(d_fc)
         render_trend_signatures(dm, end=end)
+        _ns_pos = net_signal_trend(dm, strategy_position("GLDM", end=end))
         render_dualma_chart(d_fc, key_prefix=("live" if is_live else "hist"))
         st.markdown(f"### 🎯 Strategy — Dual-MA {gc.DUAL_MA_FAST}/{gc.DUAL_MA_SLOW} Trend (GLDM & UGL)")
     render_strategy_card()
@@ -2109,8 +2113,13 @@ def render_live_dashboard(as_of_date=None, is_live=True):
     render_conditions_box(sigs, d_df=d_fc, pos=_pos_gdx)
     st.markdown("#### Current positions")
     pcols = st.columns(len(APP_ASSETS))
+    # a committed exit stays on the card (flagged) until the trade executes
+    if IS_MINERS:
+        _ns_pos = net_signal(sigs, _pos_gdx)
+    _exit_lbl = (_ns_pos.get("label") if str(_ns_pos.get("label", "")).startswith("EXIT NEXT BAR")
+                 else None)
     for _asset, _pc in zip(APP_ASSETS, pcols):
-        position_panel(_asset, _pc, end=end)
+        position_panel(_asset, _pc, end=end, exit_label=_exit_lbl)
 
     # ── model forecast charts (hourly + Daily H/L + 7d & 14d close cones) ──
     st.markdown("---")

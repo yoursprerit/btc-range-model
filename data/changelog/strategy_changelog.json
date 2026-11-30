@@ -1577,5 +1577,9 @@
   "title": "Exiting positions stay visible in Current Positions",
   "description": "A position the latest Targetbook takes flat is no longer hidden from Current Positions; it stays as a card flagged 'EXITING — awaiting execution' until the account record shows the sale.",
   "impact": "Removes the gap where a pending exit vanished from the page before the trade was executed.",
-  "links": [{"label": "PR #281", "url": "https://github.com/yoursprerit/btc-range-model/pull/281"}]}]
+  "links": [{"label": "PR #281", "url": "https://github.com/yoursprerit/btc-range-model/pull/281"}]},
+ {"version": "v2", "date": "2026-11-30", "kind": "ui",
+  "title": "Pending exits flagged on Gold and ticker position cards",
+  "description": "In the Gold and ticker apps, a LONG position card whose exit has been decided (banner 'EXIT NEXT BAR') now shows a red 'awaiting execution' status line until the trade executes, so the exit is visible rather than only in the banner.",
+  "links": [{"label": "PR #282", "url": "https://github.com/yoursprerit/btc-range-model/pull/282"}]}]
 }
