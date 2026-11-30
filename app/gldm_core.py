@@ -278,6 +278,16 @@ def _chart(symbol: str, interval: str, start: str | None = None,
     return pd.DataFrame()
 
 
+def _hour_ohlcv(d: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate sub-hourly/duplicate rows to one OHLCV row per clock hour."""
+    g = d.groupby(pd.to_datetime(d.index).floor("h"))
+    out = pd.DataFrame({
+        "open": g["open"].first(), "high": g["high"].max(),
+        "low": g["low"].min(), "close": g["close"].last(),
+        "volume": g["volume"].sum(min_count=1)})
+    return out.sort_index()
+
+
 def _merge(symbol_map: dict, interval: str, start: str | None = None,
            range_: str | None = None) -> pd.DataFrame:
     """Fetch every symbol in ``symbol_map`` (name→ticker) concurrently and
@@ -298,12 +308,13 @@ def _merge(symbol_map: dict, interval: str, start: str | None = None,
             d.index = pd.to_datetime(d.index).normalize()
             d = d[~d.index.duplicated(keep="last")]
         elif interval == "1h":
-            # Each series stamps bars at its own minute (ARTY :30, ^VIX :57 …).
-            # Collapse to the hour BEFORE the column-concat, otherwise several
-            # rows share one floored hour and the later-sorted (macro, NaN
-            # primary) row wins the dedupe — dropping the primary's bar.
-            d.index = pd.to_datetime(d.index).floor("h")
-            d = d[~d.index.duplicated(keep="last")]
+            # Each series stamps bars at its own minute (ARTY :30, ^VIX :57 …)
+            # and Yahoo appends a zero-volume flat "snapshot" tick (e.g. :55)
+            # after the live bar.  Collapse to the hour BEFORE the column-concat
+            # as a true OHLCV aggregate — never keep-last, or the snapshot tick
+            # replaces the real bar (volume 0 → NaN volume features → the
+            # hourly forecast anchors on the last fully-featured, older bar).
+            d = _hour_ohlcv(d)
         return d.add_prefix(f"{name}_")
 
     items = list(symbol_map.items())
