@@ -1269,7 +1269,7 @@ def render_ma_signatures(mst, pos=None):
             f"({TUI['cond']}) turns bullish again."), unsafe_allow_html=True)
 
 
-def position_panel(label, col, col_container, end=None):
+def position_panel(label, col, col_container, end=None, exit_label=None):
     r = strategy_position(col, end=end)
     if r is None:
         col_container.info(f"{label}: price series unavailable.")
@@ -1313,6 +1313,9 @@ def position_panel(label, col, col_container, end=None):
         else:
             rows_.append(("Exit", "signal-only — <b>no fixed stop</b>"))
         rows_.append(("Days held", f"{days}d"))
+        if exit_label:      # exit decided, not executed yet — still held
+            rows_.insert(0, ("Status", f"<b style='color:#dc2626'>🚪 {exit_label} "
+                                       "— awaiting execution</b>"))
         if macd_row:
             rows_.insert(3, macd_row)
         html = (
@@ -2257,8 +2260,12 @@ def render_live_dashboard(as_of_date=None, is_live=True):
             f"<div style='font-size:12px;color:#64748b;margin:-6px 0 8px;'>↳ {_sibling_stop_note()}</div>",
             unsafe_allow_html=True)
     pcols = st.columns(max(2, len(TRADED)))
+    # a committed exit stays on the card (flagged) until the trade executes
+    _ns_pos = net_signal_div(sigs, primary_pos) if IS_DIV else net_signal_ma(mst, primary_pos)
+    _exit_lbl = (_ns_pos.get("label") if str(_ns_pos.get("label", "")).startswith("EXIT NEXT BAR")
+                 else None)
     for (lbl, col), pc in zip(TRADED, pcols):
-        position_panel(lbl, col, pc, end=end)
+        position_panel(lbl, col, pc, end=end, exit_label=_exit_lbl)
 
     st.markdown("---")
     render_prediction_plots(d_fc, key_prefix=("live" if is_live else "hist"),
