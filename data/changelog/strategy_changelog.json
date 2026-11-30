@@ -1558,5 +1558,14 @@
     "url": "https://github.com/yoursprerit/btc-range-model/pull/279"
    }
   ]
+ },
+ {
+  "version": "v2",
+  "date": "2026-11-30",
+  "kind": "data",
+  "title": "Hourly feed: aggregate sub-hourly rows to true OHLCV (fixes plots stuck on the previous session)",
+  "description": "Yahoo appends a zero-volume flat snapshot tick (e.g. :55) after the live bar. After flooring to the hour it replaced the real bar (keep-last), giving volume 0, flat OHLC and NaN volume features, so the hourly forecast anchored on the last fully-featured older bar (ARTY, WGMI, PBW, GLDM/GDXM plots stuck on Nov 27). Each series is now aggregated per hour: first open, max high, min low, last close, summed volume.",
+  "impact": "ARTY/WGMI/PBW hourly forecast anchor moves from 2026-11-27 18:00 to 2026-11-30 14:00. Forecast-plot only; daily signals unchanged.",
+  "links": []
  }]
 }

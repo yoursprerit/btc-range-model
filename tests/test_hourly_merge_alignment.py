@@ -45,3 +45,28 @@ def test_gldm_hourly_keeps_latest_primary_bar(monkeypatch):
     h = gc.fetch_hourly()
     assert h.index.max() == pd.Timestamp("2026-11-25 15:00")
     assert h["gldm_close"].notna().all()
+
+
+def _snapshot_bars():
+    idx = pd.to_datetime(["2026-11-27 18:00", "2026-11-30 14:30", "2026-11-30 14:55:10"], format="mixed")
+    return pd.DataFrame({"open": [58.37, 60.32, 61.01], "high": [58.91, 61.05, 61.01],
+                         "low": [58.16, 60.05, 61.01], "close": [58.91, 60.965, 61.01],
+                         "volume": [119787.0, 77981.0, 0.0]}, index=idx)
+
+
+def test_zero_volume_snapshot_tick_does_not_replace_real_bar(monkeypatch):
+    cfg = ticker_config.get_config("ARTY")
+    monkeypatch.setattr(tc, "_chart", lambda *a, **k: _snapshot_bars())
+    h = tc.fetch_hourly(cfg)
+    row = h.loc["2026-11-30 14:00"]
+    assert row["px_volume"] == 77981.0          # not 0
+    assert row["px_open"] == 60.32 and row["px_high"] == 61.05 and row["px_low"] == 60.05
+    assert row["px_close"] == 61.01             # latest price wins
+    feat = tc.build_hourly_features(cfg, h)
+    assert feat.index.max() == pd.Timestamp("2026-11-30 14:00")
+
+
+def test_gldm_zero_volume_snapshot_tick(monkeypatch):
+    monkeypatch.setattr(gc, "_chart", lambda *a, **k: _snapshot_bars())
+    h = gc.fetch_hourly()
+    assert h.loc["2026-11-30 14:00", "gldm_volume"] == 77981.0
