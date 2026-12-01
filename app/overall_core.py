@@ -72,6 +72,11 @@ LIVE_EXIT_MODE_AWARE = True
 # guard alongside LIVE_EXIT_MODE_AWARE.
 LIVE_ENTRY_DIVERGENCE_AWARE = True
 
+# Capability flag: live_entry_keys also scores the sleeves whose signal is not
+# a plain ticker-app divergence — the CT family (BTC · MSTR · MSTU · ETH, on the
+# live BTC quote) and the gold miners (GDX · NUGT, on the live GLDM quote).
+LIVE_ENTRY_ALL_SLEEVES = True
+
 
 def _warmup_imports() -> None:
     """Force every heavy, lazily-imported module into ``sys.modules`` on a
@@ -5648,6 +5653,34 @@ def divergence_entry_now_live(cfg, completed, pending: dict | None,
     return bool(sigs["entry_triggered"]) and not exit_sig
 
 
+def gold_entry_now_live(completed, pending: dict | None, live_px) -> bool | None:
+    """Gold-miners (GDX · NUGT) flat-side ENTRY if today's bar closed at
+    ``live_px`` — the GLDM price, since the miners trade the gold divergence
+    signal.  Same construction as :func:`divergence_entry_now_live`, on the gold
+    signature engine (``gldm_core.compute_trend_signatures``: no per-asset cfg,
+    exit = D2 or D3, no D1 exit).  None when inputs are unusable."""
+    if (completed is None or len(completed) < 3 or not pending
+            or live_px is None or not np.isfinite(live_px)):
+        return None
+    try:
+        import gldm_core as _gc
+        row = pd.DataFrame([dict(
+            close_asof=float(pending["close_asof"]),
+            pred_high=float(pending["pred_high"]),
+            pred_low=float(pending["pred_low"]),
+            actual_high=float(live_px), actual_low=float(live_px),
+            target_date=pd.Timestamp(completed["target_date"].iloc[-1])
+            + pd.Timedelta(days=1))])
+        sigs = _gc.compute_trend_signatures(
+            pd.concat([completed.reset_index(drop=True), row], ignore_index=True))
+    except Exception:
+        return None
+    if not sigs:
+        return None
+    exit_sig = bool(sigs["d2_triggered"]) or bool(sigs["d3_triggered"])
+    return bool(sigs["entry_triggered"]) and not exit_sig
+
+
 def live_entry_keys(results: list[dict], spot: dict) -> set:
     """Mirror of :func:`live_exit_keys` for FRESH ENTRIES: keys of instruments
     that are flat off the last close (no committed buy signal) but whose *live*
@@ -5670,26 +5703,48 @@ def live_entry_keys(results: list[dict], spot: dict) -> set:
     out = set()
     for r in results:
         mode = r.get("mode")
-        if mode not in ("ma", "ma_band", "dual_ma", "macd", "ma_vol", "divergence"):
+        if mode not in ("ma", "ma_band", "dual_ma", "macd", "ma_vol",
+                        "divergence", "ct-divergence"):
             continue
         p = r.get("pos") or {}
         if p.get("in_pos"):
             continue
         if (r.get("decision") or {}).get("tone") == "buy":
             continue                    # committed entry — not a live "likely"
-        if r.get("gate_ok") is False:
+        # V2 entry gate (slow-SMA rising) governs the TREND modes only — the
+        # divergence / CT sims have no such gate (their entry is U1 + regime),
+        # and GDX/NUGT carry the gold dual-MA ``gate_ok`` as a label.
+        if (mode not in ("divergence", "ct-divergence")
+                and r.get("gate_ok") is False):
             continue                    # V2 entry gate not met on the last bar
-        plive = (spot.get(r.get("parent")) or {}).get("price")
+        # the quote that DRIVES the signal: BTC for the CT family, GLDM for the
+        # gold miners (their parent key "GDXM" has no quote), else the parent.
+        plive = (spot.get(r.get("live_key") or r.get("parent")) or {}).get("price")
         if plive is None:
             continue
         if _live_is_last_close(r, plive):
             continue                 # stale re-served quote — no new information
         cfg = r.get("cfg"); close_hist = r.get("close_hist")
-        if mode == "divergence":
-            if cfg is not None and divergence_entry_now_live(
-                    cfg, r.get("sig_completed"), r.get("pending_pred"),
-                    plive) is True:
+        if mode == "ct-divergence":
+            import btc_ct_engine as _ct
+            _st = r.get("ct_state") or {}
+            if _ct.entry_now_live(r.get("sig_completed"), r.get("pending_pred"),
+                                  plive, r["key"],
+                                  from_sl=bool(_st.get("from_sl")),
+                                  bars_since_sl=int(_st.get("bars_since_sl") or 0)
+                                  ) is True:
                 out.add(r["key"])
+            continue
+        if mode == "divergence":
+            if cfg is not None:
+                if divergence_entry_now_live(
+                        cfg, r.get("sig_completed"), r.get("pending_pred"),
+                        plive) is True:
+                    out.add(r["key"])
+            elif r.get("live_key") == "GLDM":
+                if gold_entry_now_live(r.get("sig_completed"),
+                                       r.get("pending_pred"), plive) is True:
+                    out.add(r["key"])
             continue
         _live_fn = getattr(bt, "trend_long_now_live", None)  # absent on a stale reload
         if cfg is not None and close_hist is not None and _live_fn is not None:

@@ -1586,5 +1586,14 @@
   "title": "Hourly volume features survive Yahoo's zero-volume bars (hourly plots no longer freeze ~a day back)",
   "description": "A zero-volume hourly bar (the live snapshot tick before the next bar prints, or a half-day close such as 2026-11-27 18:00 UTC) made log-volume NaN, and that NaN blanked vol_z_24 for the next 24 bars, so the hourly forecast anchored on the last fully-featured bar. Hourly log-volume now carries the last real volume across zero-volume bars (up to 6 bars) in the ticker sleeves and GLDM.",
   "impact": "Live 2026-12-01: SOXX/XLE/REMX anchor moves from 2026-11-27 16:00 to 2026-12-01 17:00; ARTY/WGMI/PBW/GRID/GLDM from the previous hour to the current one. Hourly forecast plot only; daily signals unchanged.",
-  "links": [{"label": "PR #283", "url": "https://github.com/yoursprerit/btc-range-model/pull/283"}]}]
+  "links": [{"label": "PR #283", "url": "https://github.com/yoursprerit/btc-range-model/pull/283"}]},
+  {
+   "version": "v2",
+   "date": "2026-12-01",
+   "kind": "execution",
+   "title": "Recommended Live Targetbook now checks live entries for every sleeve (BTC family + gold miners)",
+   "description": "The live-entry overlay previously skipped the CT family (BTC, MSTR, MSTU, ETH) and the gold miners (GDX, NUGT). It now re-runs each sleeve's real signal engine on the live price that drives it — BTC-USD for the CT family (with the stop cool-down / re-entry override), GLDM for GDX/NUGT — against the pending-bar model bands, and funds a sleeve only if U1 and its regime gate both pass. The gold dual-MA gate label no longer vetoes divergence sleeves.",
+   "impact": "Live 2026-12-01 snapshot: no sleeve qualifies (ARTY/PBW fire U1 but fail the regime gate), so the live book is unchanged; BTC would need roughly +6% on the day to qualify. Published (committed) books are unaffected."
+  }
+]
 }

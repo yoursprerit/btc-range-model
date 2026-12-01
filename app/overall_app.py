@@ -82,6 +82,8 @@ def _stale_core(mod) -> bool:
             return True
         if not getattr(mod, "LIVE_ENTRY_DIVERGENCE_AWARE", False):
             return True
+        if not getattr(mod, "LIVE_ENTRY_ALL_SLEEVES", False):
+            return True
         if not hasattr(mod, "adjust_for_selection"):
             return True
         if not hasattr(mod, "slice_metrics"):
