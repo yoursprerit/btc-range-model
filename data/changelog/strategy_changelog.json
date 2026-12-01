@@ -1586,5 +1586,5 @@
   "title": "Hourly volume features survive Yahoo's zero-volume bars (hourly plots no longer freeze ~a day back)",
   "description": "A zero-volume hourly bar (the live snapshot tick before the next bar prints, or a half-day close such as 2026-11-27 18:00 UTC) made log-volume NaN, and that NaN blanked vol_z_24 for the next 24 bars, so the hourly forecast anchored on the last fully-featured bar. Hourly log-volume now carries the last real volume across zero-volume bars (up to 6 bars) in the ticker sleeves and GLDM.",
   "impact": "Live 2026-12-01: SOXX/XLE/REMX anchor moves from 2026-11-27 16:00 to 2026-12-01 17:00; ARTY/WGMI/PBW/GRID/GLDM from the previous hour to the current one. Hourly forecast plot only; daily signals unchanged.",
-  "links": []}]
+  "links": [{"label": "PR #283", "url": "https://github.com/yoursprerit/btc-range-model/pull/283"}]}]
 }
