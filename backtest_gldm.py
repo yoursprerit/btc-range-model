@@ -100,7 +100,24 @@ def build_predictions(daily: pd.DataFrame, oos_start: str = OOS_START):
     keep = ["close_asof", "pred_high", "pred_low", "actual_high", "actual_low",
             "target_date", "gldm_close"] + \
            [c for c in ("ugl_close", "gdx_close", "nugt_close") if c in df]
-    return df[keep].copy()
+    out = df[keep].copy()
+    # Pending-bar bands — the model's high/low prediction for the bar that is
+    # still in progress (its features = the newest completed bar's, the same
+    # causal alignment as every completed row).  Attached as frame metadata so
+    # the live "likely enters next bar" read (overall_core.live_entry_keys) can
+    # score the GDX/NUGT divergence entry on the live GLDM price.
+    try:
+        last_feat = feat[feat_cols].iloc[[-1]]
+        c0 = float(close.iloc[-1])
+        if np.isfinite(c0) and not last_feat.isna().any().any():
+            out.attrs["pending_pred"] = dict(
+                close_asof=c0,
+                pred_high=float(c0 * (1 + mh.predict(last_feat)[0]) + bias_hi),
+                pred_low=float(c0 * (1 + ml.predict(last_feat)[0]) + bias_lo),
+                asof_date=str(feat.index[-1].date()))
+    except Exception:
+        pass
+    return out
 
 
 # ── vectorised signal precompute (consistent with gldm_core) ──────────────

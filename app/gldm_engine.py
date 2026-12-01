@@ -279,6 +279,7 @@ def run_gldm(version: str | None = None) -> list[dict]:
     if hist is None or hist.empty or "gldm_close" not in hist.columns:
         hist = daily
     preds = bg.build_predictions(hist)
+    _pending = getattr(preds, "attrs", {}).get("pending_pred")
     # build_predictions only keeps ugl/gdx closes; carry NUGT's price through so
     # the same gold signal can be simulated on the 2× miners sleeve.
     if "nugt_close" in daily.columns:
@@ -373,4 +374,20 @@ def run_gldm(version: str | None = None) -> list[dict]:
             stop=stop, trail=trail, engine="gldm", version=ver,
             gate_ok=gate_now, rules=gc.rules_label(key, ver),
         ))
+        if meta["parent"] == "GDXM":
+            # Live-entry inputs.  GDX/NUGT trade the GOLD (GLDM) divergence
+            # signal, so the live check must score the GLDM price against the
+            # pending-bar bands — not the miners' own quote — and the parent
+            # key "GDXM" has no quote of its own.  ``live_key`` names the quote
+            # that drives the signal; ``sig_completed``/``pending_pred`` feed
+            # overall_core.gold_entry_now_live.  The dual-MA ``gate_ok`` above
+            # does NOT apply to these divergence sleeves (their sim has no such
+            # gate), so the live entry check ignores it.
+            out[-1]["live_key"] = "GLDM"
+            out[-1]["sig_completed"] = (
+                completed.tail(150)[["close_asof", "pred_high", "pred_low",
+                                     "actual_high", "actual_low",
+                                     "target_date"]].copy()
+                if len(completed) >= 3 else None)
+            out[-1]["pending_pred"] = _pending
     return out

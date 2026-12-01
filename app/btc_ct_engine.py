@@ -324,7 +324,8 @@ def _run_bt(dates, asset_px, sigs, fixed_pct, bt_start):
     open_entry = (dict(price=float(e_price), date=pd.Timestamp(e_date), trigger=e_trig)
                   if pos == "LONG" else None)
     return dict(trades=trades, nav=nav_s, bh=bh_s, pos=pos_s,
-                open_pos=(pos == "LONG"), open_entry=open_entry)
+                open_pos=(pos == "LONG"), open_entry=open_entry,
+                from_sl=bool(from_sl), bars_since_sl=int(bars_since_sl))
 
 
 def _next_session_close(s: pd.Series, dates: pd.DatetimeIndex) -> np.ndarray:
@@ -473,6 +474,63 @@ def _load_prices(dates: pd.DatetimeIndex, comp: pd.DataFrame) -> dict:
     return out
 
 
+def entry_now_live(comp_tail: "pd.DataFrame | None", pending: "dict | None",
+                   live_px, key: str, from_sl: bool = False,
+                   bars_since_sl: int = 0, now=None) -> "bool | None":
+    """Would this CT sleeve's flat-side ENTRY fire if the in-progress 12:00-UTC
+    bar closed at ``live_px``?  The CT mirror of ``divergence_entry_now_live``.
+
+    All four sleeves (BTC · MSTR · MSTU · ETH) trade the BTC signal, so
+    ``live_px`` is the live BTC-USD quote.  A provisional completed bar is
+    appended — the model's pending-bar bands scored against the live price
+    standing in for the bar's high AND low (the true intraday high is >= live,
+    so U1 is understated: a True is a conservative read) — and the REAL
+    ``compute_sigs_pure`` is re-run on it.  The entry rule then mirrors
+    ``_run_bt``'s flat branch exactly: the sleeve's gate (``tf2_entry``), the
+    post-stop cool-down / re-entry override, and exit-overrides-entry.
+    ``from_sl`` / ``bars_since_sl`` are the sleeve's stop state after the last
+    committed bar; the provisional bar is one bar further on.
+
+    ``pending`` is only trusted while its bar is the one in progress
+    (``[target+12h, target+36h)`` UTC): a stale feature CSV would otherwise
+    score today's price against an old bar's bands.  Returns None when inputs
+    are unusable — never a guess."""
+    if (comp_tail is None or len(comp_tail) < 35 or not pending
+            or live_px is None or not np.isfinite(live_px)):
+        return None
+    try:
+        now = pd.Timestamp.now("UTC") if now is None else pd.Timestamp(now)
+        if now.tzinfo is None:
+            now = now.tz_localize("UTC")
+        start = pd.Timestamp(pending["target_date"]).tz_localize(None) \
+            + pd.Timedelta(hours=12)
+        if not (start.tz_localize("UTC") <= now < start.tz_localize("UTC")
+                + pd.Timedelta(hours=24)):
+            return None
+        row = pd.DataFrame([dict(
+            close_asof=float(pending["close_asof"]),
+            pred_high=float(pending["pred_high"]),
+            pred_low=float(pending["pred_low"]),
+            actual_high=float(live_px), actual_low=float(live_px))])
+        cols = ["close_asof", "pred_high", "pred_low", "actual_high", "actual_low"]
+        frame = pd.concat([comp_tail[cols].reset_index(drop=True), row],
+                          ignore_index=True)
+        sg = compute_sigs_pure(frame)
+        i = len(frame) - 1
+        tf = (sg["tf2_entry_ma"] if GATE_BY_ASSET[key] == "above_ma30"
+              else sg["tf2_entry_pure"])[i]
+        exit_at = bool(sg["d3"][i] or (sg["d2"][i] and not sg["bull_regime"][i]))
+        bars = (int(bars_since_sl) + 1) if from_sl else 0
+        reentry_ok = (not from_sl) or bool(sg["bull_regime"][i]) or bars >= 10
+        override = bool(REENTRY_OVERRIDE_BARS and from_sl
+                        and bars <= REENTRY_OVERRIDE_BARS
+                        and sg["u1"][i] and sg["above_ma30"][i] and not exit_at)
+        return bool((bool(tf) and reentry_ok and (from_sl or not exit_at))
+                    or override)
+    except Exception:
+        return None
+
+
 # ── result assembly (standard Overall-app result dicts) ──────────────────
 _TRADING_DAYS = 252
 CAP_BY_KIND = {"core": 0.30, "beta": 0.18, "lev": 0.10}
@@ -540,6 +598,18 @@ def run_btc_ct(start: str = "2024-01-01") -> list[dict]:
         return []
     sigs = compute_sigs_pure(comp)
     px = _load_prices(dates, comp)
+    # Pending (in-progress) bar's model bands + the completed tail, so the live
+    # "likely enters" read can re-run the real signal on the live BTC price.
+    _sig_tail = comp.tail(150)[["close_asof", "pred_high", "pred_low",
+                                "actual_high", "actual_low"]].copy()
+    _pending = None
+    if len(preds) and pd.Timestamp(preds.index[-1]) > pd.Timestamp(dates[-1]):
+        _pr = preds.iloc[-1]
+        if np.isfinite(_pr[["close_asof", "pred_high", "pred_low"]].astype(float)).all():
+            _pending = dict(target_date=str(pd.Timestamp(preds.index[-1]).date()),
+                            close_asof=float(_pr["close_asof"]),
+                            pred_high=float(_pr["pred_high"]),
+                            pred_low=float(_pr["pred_low"]))
     sd = pd.Timestamp(start)
     last = len(dates) - 1
     bull_now = bool(sigs["bull_regime"][last])
@@ -632,6 +702,8 @@ def run_btc_ct(start: str = "2024-01-01") -> list[dict]:
             dates=pd.Series(nav.index), r=r, as_of=as_of,
             mode="ct-divergence", ma_window=30,
             stop=meta["stop"], engine="ct",
+            sig_completed=_sig_tail, pending_pred=_pending,
+            ct_state=dict(from_sl=bt["from_sl"], bars_since_sl=bt["bars_since_sl"]),
         ))
     return out
 

@@ -203,3 +203,101 @@ def test_macd_flat_enters_when_live_price_flips_histogram_positive():
     r = _res(key="GRID", mode="macd", cfg=_macd_cfg(), close_hist=hist)
     assert oc.live_entry_keys([r], {"GRID": {"price": 300.0}}) == {"GRID"}
     assert oc.live_entry_keys([r], {"GRID": {"price": 90.0}}) == set()
+
+
+# ── CT family (BTC · MSTR · MSTU · ETH) — scored on the live BTC quote ──────
+def _ct_pending(base):
+    """Pending bar whose 12:00-UTC window contains *now* (the CT engine only
+    trusts bands for the bar actually in progress)."""
+    tgt = (pd.Timestamp.now("UTC") - pd.Timedelta(hours=12)).floor("D")
+    return dict(target_date=str(tgt.tz_localize(None).date()), **base)
+
+
+def _ct_fixture(n=120):
+    """Falling market (below MA30, clean 7d) with the last TWO bars breaking
+    their predicted high — one more break on the live bar fires U1 and the
+    Standard-MA XOR gate (below MA30 ⊕ clean) admits it."""
+    rows = []
+    for i in range(n):
+        c = 100.0 - 0.1 * i
+        ph, pl = c * 1.01, c * 0.99
+        ah = ph + (0.02 * c if i >= n - 2 else 0.0)
+        rows.append(dict(close_asof=c, pred_high=ph, pred_low=pl,
+                         actual_high=ah, actual_low=pl))
+    c0 = 100.0 - 0.1 * n
+    return (pd.DataFrame(rows),
+            _ct_pending(dict(close_asof=c0, pred_high=c0 * 1.01,
+                             pred_low=c0 * 0.99)), c0)
+
+
+def _ct_res(key, comp, pending, **kw):
+    return dict(key=key, mode="ct-divergence", parent="BTC",
+                pos=dict(in_pos=False), decision=dict(tone="flat"),
+                sig_completed=comp, pending_pred=pending,
+                ct_state=dict(from_sl=False, bars_since_sl=0), **kw)
+
+
+def test_ct_family_enters_on_live_btc_price_for_every_sleeve():
+    comp, pending, c0 = _ct_fixture()
+    rs = [_ct_res(k, comp, pending) for k in ("BTC", "MSTR", "MSTU", "ETH")]
+    spot = {"BTC": {"price": pending["pred_high"] * 1.05}}
+    assert oc.live_entry_keys(rs, spot) == {"BTC", "MSTR", "MSTU", "ETH"}
+
+
+def test_ct_family_weak_live_btc_price_not_flagged():
+    comp, pending, c0 = _ct_fixture()
+    r = _ct_res("BTC", comp, pending)
+    assert oc.live_entry_keys([r], {"BTC": {"price": pending["pred_low"]}}) == set()
+
+
+def test_ct_family_ignores_a_stale_pending_bar():
+    # bands for an OLD bar must never be scored against today's price
+    comp, pending, c0 = _ct_fixture()
+    pending = dict(pending, target_date="2020-01-01")
+    r = _ct_res("BTC", comp, pending)
+    assert oc.live_entry_keys([r], {"BTC": {"price": 1e9}}) == set()
+
+
+def test_ct_family_committed_buy_and_open_positions_excluded():
+    comp, pending, c0 = _ct_fixture()
+    buy = dict(_ct_res("BTC", comp, pending), decision=dict(tone="buy"))
+    held = dict(_ct_res("MSTR", comp, pending), pos=dict(in_pos=True))
+    spot = {"BTC": {"price": pending["pred_high"] * 1.05}}
+    assert oc.live_entry_keys([buy, held], spot) == set()
+
+
+def test_ct_family_post_stop_cooldown_blocks_a_non_bull_reentry():
+    # stopped out last bar and the regime is not bull → the sim's re-entry
+    # guard (and the XOR gate) must hold in the live read too, unless the
+    # post-stop override (U1 above MA30) applies — not the case in this fixture.
+    comp, pending, c0 = _ct_fixture()
+    r = dict(_ct_res("MSTU", comp, pending),
+             ct_state=dict(from_sl=True, bars_since_sl=0))
+    assert oc.live_entry_keys([r], {"BTC": {"price": pending["pred_high"] * 1.05}}) == set()
+
+
+# ── gold miners (GDX · NUGT) — scored on the live GLDM quote ────────────────
+def _gold_res(key, completed, pending, **kw):
+    return dict(key=key, mode="divergence", parent="GDXM", live_key="GLDM",
+                pos=dict(in_pos=False), decision=dict(tone="watch"),
+                cfg=None, close_hist=None, ma_val=None,
+                sig_completed=completed, pending_pred=pending, **kw)
+
+
+def test_gold_miners_enter_on_live_gldm_price_not_their_own_quote():
+    completed, pending, c0 = _div_fixture()
+    rs = [_gold_res("GDX", completed, pending), _gold_res("NUGT", completed, pending)]
+    live = pending["pred_high"] * 1.01
+    # parent key GDXM has no quote and the miners' own quotes are irrelevant:
+    # only GLDM's live price drives the signal.
+    spot = {"GLDM": {"price": live}, "GDX": {"price": 1.0}, "NUGT": {"price": 1.0}}
+    assert oc.live_entry_keys(rs, spot) == {"GDX", "NUGT"}
+
+
+def test_gold_miners_weak_gldm_not_flagged_and_dual_ma_gate_is_ignored():
+    completed, pending, c0 = _div_fixture()
+    r = _gold_res("GDX", completed, pending, gate_ok=False)   # gold dual-MA label
+    # gate_ok=False (the GLDM dual-MA gate) must NOT veto a divergence sleeve…
+    assert oc.live_entry_keys([r], {"GLDM": {"price": pending["pred_high"] * 1.01}}) == {"GDX"}
+    # …but a weak GLDM price still doesn't qualify
+    assert oc.live_entry_keys([r], {"GLDM": {"price": pending["pred_low"] * 0.99}}) == set()
