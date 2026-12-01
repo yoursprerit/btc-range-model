@@ -413,7 +413,13 @@ def build_hourly_features(cfg: TickerConfig, df: pd.DataFrame) -> pd.DataFrame:
     f["dist_hi_24"] = c / c.rolling(24).max() - 1
     f["dist_lo_24"] = c / c.rolling(24).min() - 1
     if v is not None:
-        lv = np.log(v.replace(0, np.nan))
+        # Yahoo stamps zero-volume "snapshot" bars (the live tick before the
+        # next bar prints, half-day closes like 2026-11-27 18:00 UTC).  log(0)
+        # is NaN, and one NaN poisons vol_z_24's 24-bar rolling window — the
+        # hourly forecast then anchors ~a day back.  Carry the last real
+        # volume across such bars (a neutral reading) instead; a genuinely
+        # missing volume feed (>6 bars) still goes NaN.
+        lv = np.log(v.where(v > 0)).ffill(limit=6)
         f["vol_chg_1"] = lv.diff()
         f["vol_z_24"] = (lv - lv.rolling(24).mean()) / lv.rolling(24).std()
     for nm in cfg.macro_syms:

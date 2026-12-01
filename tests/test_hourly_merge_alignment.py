@@ -70,3 +70,34 @@ def test_gldm_zero_volume_snapshot_tick(monkeypatch):
     monkeypatch.setattr(gc, "_chart", lambda *a, **k: _snapshot_bars())
     h = gc.fetch_hourly()
     assert h.loc["2026-11-30 14:00", "gldm_volume"] == 77981.0
+
+
+def _vol_frame(cfg_cols_prefix, n=80, zero_at=(), with_macro=None):
+    import numpy as np
+    idx = pd.date_range("2026-11-02 14:00", periods=n, freq="h")
+    px = 60 + np.cumsum(np.random.default_rng(1).normal(0, 0.2, n))
+    vol = 1_000_000.0 * (1 + 0.3 * np.random.default_rng(2).random(n))
+    for i in zero_at:
+        vol[i] = 0.0
+    df = pd.DataFrame({f"{cfg_cols_prefix}_open": px, f"{cfg_cols_prefix}_high": px + 0.1,
+                       f"{cfg_cols_prefix}_low": px - 0.1, f"{cfg_cols_prefix}_close": px,
+                       f"{cfg_cols_prefix}_volume": vol}, index=idx)
+    for col in (with_macro or []):
+        df[col] = 100 + np.arange(n) * 0.01
+    return df
+
+
+@pytest.mark.parametrize("zero_at", [(50,), (79,)], ids=["half-day-bar", "trailing-snapshot"])
+def test_zero_volume_bar_does_not_freeze_volume_features(zero_at):
+    cfg = ticker_config.get_config("ARTY")
+    macro = [f"{nm}_close" for nm in cfg.macro_syms]
+    f = tc.build_hourly_features(cfg, _vol_frame("px", zero_at=zero_at, with_macro=macro))
+    vol_cols = ["vol_chg_1", "vol_z_24"]
+    # every bar after the warm-up keeps finite volume features — no 24-bar NaN hole
+    assert f[vol_cols].iloc[30:].notna().all().all()
+
+
+def test_gldm_zero_volume_bar_does_not_freeze_volume_features():
+    df = _vol_frame("gldm", zero_at=(50, 79))
+    f = gc.build_hourly_features(df)
+    assert f[["vol_chg_1", "vol_z_24"]].iloc[30:].notna().all().all()
