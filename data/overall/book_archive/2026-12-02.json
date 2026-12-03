@@ -1,6 +1,6 @@
 {
  "schema": "overall-target-book/v1",
- "generated_at_utc": "2026-12-03T13:17:47+00:00",
+ "generated_at_utc": "2026-12-03T13:21:30+00:00",
  "as_of": "2026-12-02",
  "profile": "Balanced",
  "book_mode": "live",
@@ -184,7 +184,7 @@
  "sata_cap": 0.3,
  "signal_audit": {
   "passed": true,
-  "checked_at_utc": "2026-12-03T13:17:45+00:00",
+  "checked_at_utc": "2026-12-03T13:21:29+00:00",
   "stale_apps": []
  },
  "signal_basis": {
@@ -196,6 +196,6 @@
  "code_sha": "8f34b756b9dd",
  "signature": {
   "alg": "HMAC-SHA256",
-  "value": "c1c5657098bcbe3c66988c76a5cbfcc560c80910fc0458810415e215302096c7"
+  "value": "43b279a1cbdebeae172c04b30ae2f13e07a5f548c91fa4496af6bb0e2f01dc9d"
  }
 }
