@@ -1,10 +1,10 @@
 {
  "key": "PBW",
  "source": "yahoo-live",
- "saved_at_utc": "2026-12-04T09:09:16+00:00",
- "rows": 4256,
+ "saved_at_utc": "2026-12-05T13:18:01+00:00",
+ "rows": 4257,
  "date_from": "2010-01-04",
- "date_to": "2026-12-03",
+ "date_to": "2026-12-04",
  "columns": [
   "px_open",
   "px_high",
@@ -47,18 +47,18 @@
   "vix_close",
   "vix_volume"
  ],
- "checksum_sha256": "2ce526544ff1e27c",
+ "checksum_sha256": "3bf5dd24c869d766",
  "qc_passed": true,
  "qc_checks": [
   {
    "name": "non_empty",
    "passed": true,
-   "detail": "4256 rows"
+   "detail": "4257 rows"
   },
   {
    "name": "min_rows",
    "passed": true,
-   "detail": "4256 rows (need \u2265 260)"
+   "detail": "4257 rows (need \u2265 260)"
   },
   {
    "name": "index_sane",
@@ -68,7 +68,7 @@
   {
    "name": "price_positive_finite",
    "passed": true,
-   "detail": "px_close: 4256 non-null values"
+   "detail": "px_close: 4257 non-null values"
   },
   {
    "name": "required_columns",
@@ -88,12 +88,12 @@
   {
    "name": "no_row_regression",
    "passed": true,
-   "detail": "4256 rows vs snapshot 4255"
+   "detail": "4257 rows vs snapshot 4256"
   },
   {
    "name": "no_span_regression",
    "passed": true,
-   "detail": "last 2026-12-03 vs snapshot 2026-12-02"
+   "detail": "last 2026-12-04 vs snapshot 2026-12-03"
   },
   {
    "name": "no_missing_recent_sessions",
@@ -104,11 +104,6 @@
    "name": "history_agreement",
    "passed": true,
    "detail": "0/119 overlapping daily returns disagree with the snapshot (tolerance 0.001)"
-  },
-  {
-   "name": "nasdaq_crosscheck",
-   "passed": true,
-   "detail": "1 new-session close(s) verified against Nasdaq"
   }
  ]
 }
