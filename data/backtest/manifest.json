@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-08",
-  "pull_ts_utc": "2026-12-08T01:48:14Z",
+  "pull_ts_utc": "2026-12-08T02:53:00Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "btc_bar_anchor": "12:00 UTC (7am CT) \u2014 BTC OHLCV rebucketed from Binance hourly to match the daily model and live view. Macro/on-chain remain calendar-date joined. Equities (MSTR/MSTU) remain exchange-session daily.",
@@ -39,7 +39,7 @@
       "rows": 1132,
       "date_from": "2023-11-01",
       "date_to": "2026-12-06",
-      "checksum_sha256": "f7a57e5a3a877f46",
+      "checksum_sha256": "aebb5b7e6ce72d8d",
       "qc_passed": true
     },
     "btc_usd_daily": {
@@ -55,28 +55,28 @@
     "mstr_daily": {
       "file": "mstr_daily.csv",
       "ticker": "MSTR",
-      "rows": 776,
+      "rows": 777,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-04",
-      "checksum_sha256": "9277e3f908e4f106",
+      "date_to": "2026-12-07",
+      "checksum_sha256": "18ef5d4d798cf88d",
       "qc_passed": true
     },
     "mstu_daily": {
       "file": "mstu_daily.csv",
       "ticker": "MSTU",
-      "rows": 556,
+      "rows": 557,
       "date_from": "2024-09-18",
-      "date_to": "2026-12-04",
-      "checksum_sha256": "a921992ff5523d69",
+      "date_to": "2026-12-07",
+      "checksum_sha256": "e34738c6a80b8a4f",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
       "file": "mstu_synthetic_daily.csv",
       "ticker": "MSTU (OLS-synthetic)",
-      "rows": 776,
+      "rows": 777,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-04",
-      "checksum_sha256": "e9258b1b154d983d",
+      "date_to": "2026-12-07",
+      "checksum_sha256": "640850c1e6712e40",
       "qc_passed": true
     },
     "eth_usd_daily": {
