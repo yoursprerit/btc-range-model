@@ -1,10 +1,10 @@
 {
  "schema": "overall-intraday-stop-check/v1",
  "status": "clear",
- "checked_at_utc": "2026-12-08T20:01:45+00:00",
- "checked_at_ct": "Dec 8, 2026 at 2:01:45 PM CST",
+ "checked_at_utc": "2026-12-09T20:01:46+00:00",
+ "checked_at_ct": "Dec 9, 2026 at 2:01:46 PM CST",
  "books_rewritten": false,
- "as_of": "2026-12-07",
+ "as_of": "2026-12-08",
  "profile": "Balanced",
  "triggered": [],
  "watching": [],
