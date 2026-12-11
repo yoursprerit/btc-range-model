@@ -1,7 +1,7 @@
 {
  "schema": "overall-target-book/v1",
- "generated_at_utc": "2026-12-09T13:17:58+00:00",
- "as_of": "2026-12-08",
+ "generated_at_utc": "2026-12-10T13:18:00+00:00",
+ "as_of": "2026-12-09",
  "profile": "Balanced",
  "book_mode": "live",
  "weights": {
@@ -12,10 +12,10 @@
  },
  "cash_weight": 0.39999999999999997,
  "exec_price": {
-  "XOP": 169.66,
-  "XLE": 62.66,
-  "ERX": 101.63,
-  "SATA": 71.42
+  "XLE": 62.82,
+  "XOP": 169.98,
+  "ERX": 102.34,
+  "SATA": 73.73
  },
  "actions": [
   {
@@ -24,7 +24,7 @@
    "decision": "LONG \u2014 HOLDING",
    "target": 0.1825174825174825,
    "in_pos": true,
-   "priority": 0.5533333333333333,
+   "priority": 0.5628571428571428,
    "exits_next_bar": false
   },
   {
@@ -33,7 +33,7 @@
    "decision": "LONG \u2014 HOLDING",
    "target": 0.06083916083916084,
    "in_pos": true,
-   "priority": 0.5461497502601051,
+   "priority": 0.5562187675100626,
    "exits_next_bar": false
   },
   {
@@ -42,7 +42,7 @@
    "decision": "LONG \u2014 HOLDING",
    "target": 0.056643356643356645,
    "in_pos": true,
-   "priority": 0.37333333333333335,
+   "priority": 0.3828571428571429,
    "exits_next_bar": false
   },
   {
@@ -184,18 +184,18 @@
  "sata_cap": 0.3,
  "signal_audit": {
   "passed": true,
-  "checked_at_utc": "2026-12-09T13:17:57+00:00",
+  "checked_at_utc": "2026-12-10T13:17:59+00:00",
   "stale_apps": []
  },
  "signal_basis": {
-  "anchor_ct": "Dec 9, 2026 at 7:15 AM CST",
-  "equity_close": "2026-12-08",
-  "btc_bar_close_utc": "2026-12-09T12:00:00+00:00"
+  "anchor_ct": "Dec 10, 2026 at 7:15 AM CST",
+  "equity_close": "2026-12-09",
+  "btc_bar_close_utc": "2026-12-10T12:00:00+00:00"
  },
  "strategy_version": "v2",
- "code_sha": "23c2a8d3eb25",
+ "code_sha": "ea6ac22a893c",
  "signature": {
   "alg": "HMAC-SHA256",
-  "value": "33cd990a3981a6cc0fa464278b961f36f0d4f9b43e827bab85742b77ab6b553e"
+  "value": "23725141b79684a5374706d7d1e2708cb30f84ef13e6f768136dfbc0a7652ecb"
  }
 }
