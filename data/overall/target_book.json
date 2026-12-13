@@ -1,7 +1,7 @@
 {
  "schema": "overall-target-book/v1",
- "generated_at_utc": "2026-12-12T13:17:38+00:00",
- "as_of": "2026-12-11",
+ "generated_at_utc": "2026-12-13T13:17:33+00:00",
+ "as_of": "2026-12-12",
  "profile": "Balanced",
  "book_mode": "paper",
  "weights": {
@@ -13,8 +13,8 @@
  "cash_weight": 0.39999999999999997,
  "exec_price": {
   "ERX": 88.48,
-  "XLE": 58.82,
   "XOP": 157.24,
+  "XLE": 58.82,
   "SATA": 70.15
  },
  "actions": [
@@ -66,7 +66,7 @@
   {
    "key": "BTC",
    "action": "STAND ASIDE",
-   "decision": "FLAT \u2014 NO SIGNAL",
+   "decision": "STAND ASIDE \u2014 EXIT ACTIVE (D2 fade (bear))",
    "target": 0.0,
    "in_pos": false,
    "priority": null,
@@ -75,7 +75,7 @@
   {
    "key": "MSTR",
    "action": "STAND ASIDE",
-   "decision": "FLAT \u2014 NO SIGNAL",
+   "decision": "STAND ASIDE \u2014 EXIT ACTIVE (D2 fade (bear))",
    "target": 0.0,
    "in_pos": false,
    "priority": null,
@@ -84,7 +84,7 @@
   {
    "key": "MSTU",
    "action": "STAND ASIDE",
-   "decision": "FLAT \u2014 NO SIGNAL",
+   "decision": "STAND ASIDE \u2014 EXIT ACTIVE (D2 fade (bear))",
    "target": 0.0,
    "in_pos": false,
    "priority": null,
@@ -93,7 +93,7 @@
   {
    "key": "ETH",
    "action": "STAND ASIDE",
-   "decision": "FLAT \u2014 NO SIGNAL",
+   "decision": "STAND ASIDE \u2014 EXIT ACTIVE (D2 fade (bear))",
    "target": 0.0,
    "in_pos": false,
    "priority": null,
@@ -184,18 +184,18 @@
  "sata_cap": 0.3,
  "signal_audit": {
   "passed": true,
-  "checked_at_utc": "2026-12-12T13:17:37+00:00",
+  "checked_at_utc": "2026-12-13T13:17:32+00:00",
   "stale_apps": []
  },
  "signal_basis": {
-  "anchor_ct": "Dec 12, 2026 at 7:15 AM CST",
+  "anchor_ct": "Dec 13, 2026 at 7:15 AM CST",
   "equity_close": "2026-12-11",
-  "btc_bar_close_utc": "2026-12-12T12:00:00+00:00"
+  "btc_bar_close_utc": "2026-12-13T12:00:00+00:00"
  },
  "strategy_version": "v2",
- "code_sha": "fba697665fa7",
+ "code_sha": "f4ac6811971a",
  "signature": {
   "alg": "HMAC-SHA256",
-  "value": "22d059e309b14135756c22ea70449abcf4a9472b00dd8823c439b7a4eb0160e0"
+  "value": "4a2cbb174734215da0cfa9fec7ecf20044dedd634641e95134a4a531f93d35a2"
  }
 }
