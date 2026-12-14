@@ -1,7 +1,7 @@
 {
  "schema": "overall-target-book/v1",
- "generated_at_utc": "2026-12-13T13:17:33+00:00",
- "as_of": "2026-12-12",
+ "generated_at_utc": "2026-12-14T13:17:48+00:00",
+ "as_of": "2026-12-13",
  "profile": "Balanced",
  "book_mode": "live",
  "weights": {
@@ -184,18 +184,18 @@
  "sata_cap": 0.3,
  "signal_audit": {
   "passed": true,
-  "checked_at_utc": "2026-12-13T13:17:32+00:00",
+  "checked_at_utc": "2026-12-14T13:17:47+00:00",
   "stale_apps": []
  },
  "signal_basis": {
-  "anchor_ct": "Dec 13, 2026 at 7:15 AM CST",
+  "anchor_ct": "Dec 14, 2026 at 7:15 AM CST",
   "equity_close": "2026-12-11",
-  "btc_bar_close_utc": "2026-12-13T12:00:00+00:00"
+  "btc_bar_close_utc": "2026-12-14T12:00:00+00:00"
  },
  "strategy_version": "v2",
- "code_sha": "f4ac6811971a",
+ "code_sha": "f5725d0ef848",
  "signature": {
   "alg": "HMAC-SHA256",
-  "value": "c11c59fc06f7f6a21b5102e2af7666823829772ca10bf7c23f979f6ac8ff5f74"
+  "value": "d1b26e0873a72a79d4dbee382d2ce1eda0045be1066815bf91aaf20e3ca941ac"
  }
 }
