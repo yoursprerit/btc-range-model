@@ -1,10 +1,10 @@
 {
  "key": "SOXX",
  "source": "yahoo-live",
- "saved_at_utc": "2026-12-12T06:28:11+00:00",
- "rows": 3004,
+ "saved_at_utc": "2026-12-15T09:59:09+00:00",
+ "rows": 3005,
  "date_from": "2015-01-02",
- "date_to": "2026-12-11",
+ "date_to": "2026-12-14",
  "columns": [
   "px_open",
   "px_high",
@@ -57,18 +57,18 @@
   "spx_close",
   "spx_volume"
  ],
- "checksum_sha256": "4e5ac7679d9cdb27",
+ "checksum_sha256": "c59e35d4e78c2339",
  "qc_passed": true,
  "qc_checks": [
   {
    "name": "non_empty",
    "passed": true,
-   "detail": "3004 rows"
+   "detail": "3005 rows"
   },
   {
    "name": "min_rows",
    "passed": true,
-   "detail": "3004 rows (need \u2265 260)"
+   "detail": "3005 rows (need \u2265 260)"
   },
   {
    "name": "index_sane",
@@ -78,7 +78,7 @@
   {
    "name": "price_positive_finite",
    "passed": true,
-   "detail": "px_close: 3004 non-null values"
+   "detail": "px_close: 3005 non-null values"
   },
   {
    "name": "required_columns",
@@ -98,12 +98,12 @@
   {
    "name": "no_row_regression",
    "passed": true,
-   "detail": "3004 rows vs snapshot 3003"
+   "detail": "3005 rows vs snapshot 3004"
   },
   {
    "name": "no_span_regression",
    "passed": true,
-   "detail": "last 2026-12-11 vs snapshot 2026-12-10"
+   "detail": "last 2026-12-14 vs snapshot 2026-12-11"
   },
   {
    "name": "no_missing_recent_sessions",
