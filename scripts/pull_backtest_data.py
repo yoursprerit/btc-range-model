@@ -351,6 +351,149 @@ def _checksum(df: pd.DataFrame) -> str:
     return hashlib.sha256(df.to_csv().encode()).hexdigest()[:16]
 
 
+# ─── on-chain fetch hardening ───────────────────────────────────────────────
+# blockchain.info is the only source of the 11 ``oc_*`` features and it is both
+# flaky (reads time out from GitHub runners) and, at times, days behind (its
+# ``sampled`` grids ended 2026-12-08 on 2026-12-16).  A single failed metric used
+# to drop its column and make the validator reject the WHOLE refresh — which
+# also blocked the BTC price bar, so the daily publish audit flagged BTC STALE
+# although the price feed was fine.  Three layers, in order:
+#   1. every call is retried with backoff inside a hard time budget;
+#   2. what still cannot be fetched is restored from the committed vintage and
+#      carried forward (``ONCHAIN_CARRY_LIMIT`` days) rather than dropped;
+#   3. for the metrics Coin Metrics' keyless community tier serves with the SAME
+#      definition and units, the carried tail is replaced by real values.
+# The vintage freeze still pins history, so none of this can restate the past.
+ONCHAIN_ATTEMPTS = 3
+ONCHAIN_DEADLINE_S = 240            # whole on-chain phase, so 11 metrics x retries
+                                    # can never eat the workflow's 20-minute budget
+ONCHAIN_CARRY_LIMIT = 30            # max days a last-known value is carried
+_CM_URL = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
+# Only metrics verified (2026-12-16) to match blockchain.info in units and level
+# (median ratio ~1.0).  NOT mapped: AdrActCnt (active addresses runs ~1.36x
+# blockchain.info's unique addresses — a different quantity) and every metric the
+# community tier withholds (difficulty, fees, revenue, block size, tx volume …).
+_CM_MAP = {"oc_hash_rate": "HashRate",
+           "oc_n_transactions": "TxCnt",
+           "oc_market_cap": "CapMrktCurUSD"}
+_CM_MAX_REL_GAP = 0.30   # refuse a CM series whose level disagrees by more than this
+
+
+def _oc_col(metric: str) -> str:
+    return f"oc_{metric.replace('-', '_')}"
+
+
+def _fetch_onchain_metric(metric: str, deadline: float) -> pd.Series:
+    """One blockchain.info chart as a daily Series, retried with backoff.
+    Raises after ``ONCHAIN_ATTEMPTS`` failures or once ``deadline`` has passed."""
+    col, last = _oc_col(metric), None
+    for attempt in range(1, ONCHAIN_ATTEMPTS + 1):
+        if time.monotonic() > deadline:
+            raise RuntimeError("on-chain time budget exhausted")
+        try:
+            r = requests.get(
+                f"https://api.blockchain.info/charts/{metric}",
+                params={"timespan": "3years", "format": "json", "sampled": "true"},
+                timeout=(8, 20),
+            )
+            r.raise_for_status()
+            vals = r.json().get("values", [])
+            if not vals:
+                raise ValueError("empty series")
+            s = pd.Series(
+                {pd.Timestamp(v["x"], unit="s").normalize(): v["y"] for v in vals},
+                name=col, dtype=float,
+            )
+            s = s[~s.index.duplicated(keep="last")].sort_index()
+            s.index = pd.DatetimeIndex(s.index).tz_localize(None)
+            return s
+        except Exception as exc:
+            last = exc
+            if attempt < ONCHAIN_ATTEMPTS:
+                time.sleep(2 * attempt)
+    raise RuntimeError(f"{ONCHAIN_ATTEMPTS} attempts failed: {last}")
+
+
+def _fetch_coinmetrics(start: str) -> dict:
+    """``{oc_col: daily Series}`` for ``_CM_MAP`` from Coin Metrics' community
+    API (complete UTC days only).  Best-effort: ``{}`` on any failure."""
+    for attempt in (1, 2):
+        try:
+            r = requests.get(_CM_URL, params={
+                "assets": "btc", "metrics": ",".join(_CM_MAP.values()),
+                "frequency": "1d", "start_time": start, "page_size": 10000,
+            }, timeout=(8, 25))
+            r.raise_for_status()
+            data = r.json().get("data", [])
+            if not data:
+                raise ValueError("empty response")
+            cm = pd.DataFrame(data)
+            cm.index = pd.to_datetime(cm["time"]).dt.tz_localize(None).dt.normalize()
+            today = pd.Timestamp(datetime.now(timezone.utc).date())
+            cm = cm[cm.index < today]                      # drop an in-progress day
+            return {col: pd.to_numeric(cm[m], errors="coerce").dropna()
+                    for col, m in _CM_MAP.items() if m in cm.columns}
+        except Exception as exc:
+            print(f"  [WARN] Coin Metrics attempt {attempt}: {exc}")
+            time.sleep(2)
+    return {}
+
+
+def _stale_onchain_tail(df: pd.DataFrame, onchain_frames: dict,
+                        prev: pd.DataFrame | None, cm: dict,
+                        limit: int = ONCHAIN_CARRY_LIMIT):
+    """Complete every ``oc_*`` column of ``df`` and report what was not fresh.
+
+    Per metric: restore cells the pull lacks from the committed vintage ``prev``
+    (this is what stops a failed metric dropping its whole column), carry the
+    last known value forward up to ``limit`` days, then — for ``_CM_MAP``
+    metrics — overwrite the carried cells with Coin Metrics values when its
+    level agrees with the last real blockchain.info value.  Only cells AFTER the
+    last real upstream point are ever touched.  Returns ``(df, report)``."""
+    df = df.copy()
+    report: dict = {}
+    for m in _ONCHAIN:
+        col = _oc_col(m)
+        fresh = onchain_frames.get(col)
+        s = df[col] if col in df.columns else pd.Series(np.nan, index=df.index)
+        if prev is not None and col in prev.columns:
+            s = s.fillna(prev[col].reindex(df.index))
+        s = s.ffill(limit=limit)
+        if fresh is not None and len(fresh):
+            last_real = pd.Timestamp(fresh.index.max()).normalize()
+        else:                          # metric failed outright: start of the flat tail
+            chg = s.ne(s.shift()) & s.notna()
+            last_real = chg[chg].index.max() if chg.any() else None
+        n_cm, cm_idx = 0, s.index[:0]
+        c = cm.get(col)
+        if c is not None and len(c) and last_real is not None and last_real in s.index:
+            base, ref = s.get(last_real), c.get(last_real)
+            if (pd.notna(base) and pd.notna(ref) and base > 0
+                    and abs(ref / base - 1.0) <= _CM_MAX_REL_GAP):
+                tail = s.index[s.index > last_real].intersection(c.index)
+                s.loc[tail] = c.loc[tail].to_numpy()
+                n_cm, cm_idx = len(tail), tail
+            else:
+                print(f"  [WARN] Coin Metrics {col}: level disagrees with the last "
+                      f"real value — not used")
+        if last_real is not None:
+            # The cap counts from the last REAL upstream point, not from the last
+            # committed row (which may itself be a carried value), so a long
+            # outage cannot be laundered into "fresh" by repeated refreshes.
+            over = (s.index > last_real + pd.Timedelta(days=limit)) & \
+                ~s.index.isin(cm_idx)
+            s[over] = np.nan
+        df[col] = s
+        n_carried = (int(((s.index > last_real) & s.notna()).sum()) - n_cm
+                     if last_real is not None else 0)
+        if n_carried > 0 or n_cm > 0:
+            report[col] = dict(
+                last_real=str(last_real.date()) if last_real is not None else None,
+                carried_rows=max(n_carried, 0), coinmetrics_rows=n_cm,
+                fetched=fresh is not None)
+    return df, report
+
+
 # ─── vintage freeze ──────────────────────────────────────────────────────────
 # Historical bars are PINNED: once a row has been committed, later pulls keep
 # its values verbatim and may only (a) revise the newest FREEZE_TAIL rows (the
@@ -560,26 +703,14 @@ def main() -> int:
         except Exception as exc:
             print(f"  [WARN] {sym}: {exc}")
 
-    # ── 3. On-chain (blockchain.info) ─────────────────────────────────────────
+    # ── 3. On-chain (blockchain.info, retried; see _stale_onchain_tail) ───────
     print("Downloading on-chain metrics …")
     onchain_frames: dict = {}
     ok_count = 0
+    oc_deadline = time.monotonic() + ONCHAIN_DEADLINE_S
     for m in _ONCHAIN:
-        col = f"oc_{m.replace('-','_')}"
         try:
-            r = requests.get(
-                f"https://api.blockchain.info/charts/{m}",
-                params={"timespan": "3years", "format": "json", "sampled": "true"},
-                timeout=25,
-            )
-            vals = r.json().get("values", [])
-            s = pd.Series(
-                {pd.Timestamp(v["x"], unit="s").normalize(): v["y"] for v in vals},
-                name=col, dtype=float,
-            )
-            s = s[~s.index.duplicated(keep="last")].sort_index()
-            s.index = pd.DatetimeIndex(s.index).tz_localize(None)
-            onchain_frames[col] = s
+            onchain_frames[_oc_col(m)] = _fetch_onchain_metric(m, oc_deadline)
             ok_count += 1
         except Exception as exc:
             print(f"  [WARN] {m}: {exc}")
@@ -616,6 +747,22 @@ def main() -> int:
 
     for col, s in onchain_frames.items():
         df[col] = s.reindex(df.index).ffill(limit=7)
+
+    # Restore / carry / Coin-Metrics-fill whatever blockchain.info did not deliver.
+    try:
+        _prev_rf = pd.read_csv(DATA_DIR / "raw_features_daily.csv", index_col=0,
+                               parse_dates=True, float_precision="round_trip")
+        _prev_rf = _prev_rf[~_prev_rf.index.duplicated(keep="last")].sort_index()
+    except Exception:
+        _prev_rf = None
+    _cm = _fetch_coinmetrics(FETCH_FROM) if ok_count < len(_ONCHAIN) or any(
+        f.index.max() < df.index.max() - pd.Timedelta(days=2)
+        for f in onchain_frames.values()) else {}
+    df, onchain_report = _stale_onchain_tail(df, onchain_frames, _prev_rf, _cm)
+    for _c, _r in onchain_report.items():
+        print(f"::warning::on-chain {_c}: last real upstream value {_r['last_real']}; "
+              f"{_r['carried_rows']} row(s) carried forward, "
+              f"{_r['coinmetrics_rows']} filled from Coin Metrics")
 
     if cb_rows:
         cb_df = pd.DataFrame(cb_rows, columns=["ts","low","high","open","close","volume"])
@@ -693,6 +840,9 @@ def main() -> int:
         "pull_ts_utc":   pull_ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generated_by":  "scripts/pull_backtest_data.py",
         "qc_all_passed": all_ok,
+        # per on-chain column that was NOT fresh this pull: last real upstream date,
+        # rows carried forward from the committed vintage, rows filled from Coin Metrics
+        "onchain_stale": onchain_report,
         "btc_bar_anchor": ("12:00 UTC (7am CT) — BTC OHLCV rebucketed from Binance "
                            "hourly to match the daily model and live view. Macro/on-chain "
                            "remain calendar-date joined. Equities (MSTR/MSTU) remain "
