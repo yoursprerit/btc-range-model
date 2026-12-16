@@ -1,19 +1,19 @@
 {
  "schema": "c2-positions/v1",
- "fetched_at_utc": "2026-12-15T20:20:26+00:00",
+ "fetched_at_utc": "2026-12-16T20:20:24+00:00",
  "strategy_id": 157874453,
- "book_as_of": "2026-12-14",
- "model_account_value": 90380.0,
+ "book_as_of": "2026-12-15",
+ "model_account_value": 89831.0,
  "starting_cash": 100000.0,
- "cash": 75740.9,
- "c2_return": -10.24,
+ "cash": 75385.0,
+ "c2_return": -10.78,
  "c2_return_label": "Cumul. Return",
  "positions": [
   {
    "key": "SATA",
    "symbol": "SATA",
-   "shares": 301.0,
-   "avg_cost": 94.41983,
+   "shares": 315.0,
+   "avg_cost": 93.51084,
    "opened": "2026-10-13T19:30:31Z"
   },
   {
