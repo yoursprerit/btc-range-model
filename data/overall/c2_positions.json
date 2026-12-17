@@ -1,12 +1,12 @@
 {
  "schema": "c2-positions/v1",
- "fetched_at_utc": "2026-12-17T20:20:22+00:00",
+ "fetched_at_utc": "2026-12-17T21:40:57+00:00",
  "strategy_id": 157874453,
  "book_as_of": "2026-12-16",
- "model_account_value": 92399.0,
+ "model_account_value": 93032.0,
  "starting_cash": 100000.0,
- "cash": 74963.4,
- "c2_return": -8.22,
+ "cash": 73898.7,
+ "c2_return": -7.58,
  "c2_return_label": "Cumul. Return",
  "positions": [
   {
