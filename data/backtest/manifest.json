@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-17",
-  "pull_ts_utc": "2026-12-17T17:52:12Z",
+  "pull_ts_utc": "2026-12-17T18:16:53Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -107,7 +107,7 @@
       "rows": 1142,
       "date_from": "2023-11-01",
       "date_to": "2026-12-16",
-      "checksum_sha256": "67258d6e60ccfd4a",
+      "checksum_sha256": "fdd1d99559e5aebf",
       "qc_passed": true
     },
     "btc_usd_daily": {
@@ -126,7 +126,7 @@
       "rows": 785,
       "date_from": "2023-11-01",
       "date_to": "2026-12-17",
-      "checksum_sha256": "63c35fa901c2ab48",
+      "checksum_sha256": "6daee7c0ba85ff1e",
       "qc_passed": true
     },
     "mstu_daily": {
@@ -135,7 +135,7 @@
       "rows": 565,
       "date_from": "2024-09-18",
       "date_to": "2026-12-17",
-      "checksum_sha256": "8578a6e0b56b2f92",
+      "checksum_sha256": "5eabf33ddeaae1a4",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
