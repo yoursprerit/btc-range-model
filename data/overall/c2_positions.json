@@ -1,12 +1,12 @@
 {
  "schema": "c2-positions/v1",
- "fetched_at_utc": "2026-12-17T01:23:56+00:00",
+ "fetched_at_utc": "2026-12-17T20:20:22+00:00",
  "strategy_id": 157874453,
- "book_as_of": "2026-12-15",
- "model_account_value": 90703.0,
+ "book_as_of": "2026-12-16",
+ "model_account_value": 92399.0,
  "starting_cash": 100000.0,
- "cash": 74914.0,
- "c2_return": -9.91,
+ "cash": 74963.4,
+ "c2_return": -8.22,
  "c2_return_label": "Cumul. Return",
  "positions": [
   {
@@ -19,15 +19,15 @@
   {
    "key": "XLE",
    "symbol": "XLE",
-   "shares": 210.0,
-   "avg_cost": 64.82046,
+   "shares": 226.0,
+   "avg_cost": 64.62263,
    "opened": "2026-10-07T19:30:39Z"
   },
   {
    "key": "ERX",
    "symbol": "ERX",
-   "shares": 42.0,
-   "avg_cost": 106.56,
+   "shares": 51.0,
+   "avg_cost": 104.9185,
    "opened": "2026-10-07T19:30:30Z"
   },
   {
