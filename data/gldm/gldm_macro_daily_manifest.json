@@ -1,10 +1,10 @@
 {
  "key": "GLDM",
  "source": "yahoo-live",
- "saved_at_utc": "2026-12-17T13:18:38+00:00",
- "rows": 2131,
+ "saved_at_utc": "2026-12-18T13:20:47+00:00",
+ "rows": 2132,
  "date_from": "2018-06-26",
- "date_to": "2026-12-16",
+ "date_to": "2026-12-17",
  "columns": [
   "gldm_open",
   "gldm_high",
@@ -57,18 +57,18 @@
   "spx_close",
   "spx_volume"
  ],
- "checksum_sha256": "8e184c19ab384d97",
+ "checksum_sha256": "6b1900fc2bed52ae",
  "qc_passed": true,
  "qc_checks": [
   {
    "name": "non_empty",
    "passed": true,
-   "detail": "2131 rows"
+   "detail": "2132 rows"
   },
   {
    "name": "min_rows",
    "passed": true,
-   "detail": "2131 rows (need \u2265 260)"
+   "detail": "2132 rows (need \u2265 260)"
   },
   {
    "name": "index_sane",
@@ -78,7 +78,7 @@
   {
    "name": "price_positive_finite",
    "passed": true,
-   "detail": "gldm_close: 2131 non-null values"
+   "detail": "gldm_close: 2132 non-null values"
   },
   {
    "name": "required_columns",
@@ -98,12 +98,12 @@
   {
    "name": "no_row_regression",
    "passed": true,
-   "detail": "2131 rows vs snapshot 2130"
+   "detail": "2132 rows vs snapshot 2131"
   },
   {
    "name": "no_span_regression",
    "passed": true,
-   "detail": "last 2026-12-16 vs snapshot 2026-12-15"
+   "detail": "last 2026-12-17 vs snapshot 2026-12-16"
   },
   {
    "name": "no_missing_recent_sessions",
@@ -114,11 +114,6 @@
    "name": "history_agreement",
    "passed": true,
    "detail": "0/119 overlapping daily returns disagree with the snapshot (tolerance 0.001)"
-  },
-  {
-   "name": "nasdaq_crosscheck",
-   "passed": true,
-   "detail": "4 new-session close(s) verified against Nasdaq"
   }
  ]
 }

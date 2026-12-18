@@ -1,73 +1,73 @@
 {
   "version": "v3",
   "pull_date": "2026-12-18",
-  "pull_ts_utc": "2026-12-18T02:05:11Z",
+  "pull_ts_utc": "2026-12-18T13:16:41Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
     "oc_hash_rate": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 8,
+      "coinmetrics_rows": 9,
       "fetched": true
     },
     "oc_difficulty": {
       "last_real": "2026-12-08",
-      "carried_rows": 8,
+      "carried_rows": 9,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_n_transactions": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 8,
+      "coinmetrics_rows": 9,
       "fetched": true
     },
     "oc_miners_revenue": {
       "last_real": "2026-12-08",
-      "carried_rows": 8,
+      "carried_rows": 9,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_n_unique_addresses": {
       "last_real": "2026-12-08",
-      "carried_rows": 8,
+      "carried_rows": 9,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_transaction_fees_usd": {
       "last_real": "2026-12-08",
-      "carried_rows": 8,
+      "carried_rows": 9,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_mempool_size": {
       "last_real": "2026-12-09",
-      "carried_rows": 7,
+      "carried_rows": 8,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_estimated_transaction_volume_usd": {
       "last_real": "2026-12-08",
-      "carried_rows": 8,
+      "carried_rows": 9,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_market_cap": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 8,
+      "coinmetrics_rows": 9,
       "fetched": true
     },
     "oc_avg_block_size": {
       "last_real": "2026-12-08",
-      "carried_rows": 8,
+      "carried_rows": 9,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_cost_per_transaction": {
       "last_real": "2026-12-08",
-      "carried_rows": 8,
+      "carried_rows": 9,
       "coinmetrics_rows": 0,
       "fetched": true
     }
@@ -104,38 +104,38 @@
         "cb_premium_ma3",
         "cb_premium_z7"
       ],
-      "rows": 1142,
+      "rows": 1143,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-16",
-      "checksum_sha256": "67258d6e60ccfd4a",
+      "date_to": "2026-12-17",
+      "checksum_sha256": "df7540ff06b7f59e",
       "qc_passed": true
     },
     "btc_usd_daily": {
       "file": "btc_usd_daily.csv",
       "ticker": "BTC-USD (Binance BTCUSDT, 12:00-UTC bars)",
       "note": "volume is in BTC (base asset); all volume features are scale-invariant",
-      "rows": 1142,
+      "rows": 1143,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-16",
-      "checksum_sha256": "0c945aa1b0231ccb",
+      "date_to": "2026-12-17",
+      "checksum_sha256": "f079d69509d2f095",
       "qc_passed": true
     },
     "mstr_daily": {
       "file": "mstr_daily.csv",
       "ticker": "MSTR",
-      "rows": 784,
+      "rows": 785,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-16",
-      "checksum_sha256": "b08c5b4fbe41d1cc",
+      "date_to": "2026-12-17",
+      "checksum_sha256": "d13be75106aed5cb",
       "qc_passed": true
     },
     "mstu_daily": {
       "file": "mstu_daily.csv",
       "ticker": "MSTU",
-      "rows": 564,
+      "rows": 565,
       "date_from": "2024-09-18",
-      "date_to": "2026-12-16",
-      "checksum_sha256": "a44b7aef51930d24",
+      "date_to": "2026-12-17",
+      "checksum_sha256": "b2fa67d8ab49b0ad",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
@@ -151,10 +151,10 @@
       "file": "eth_usd_daily.csv",
       "ticker": "ETH-USD (Binance ETHUSDT, 12:00-UTC bars)",
       "note": "spot-ETH sleeve traded off the BTC CT signal; same bar anchor as BTC so the fill lands on the signal bar's close. Live execution is via the ETHA ETF (cf. BTC\u2192IBIT). Volume is in ETH (base asset); volume features are scale-invariant.",
-      "rows": 1142,
+      "rows": 1143,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-16",
-      "checksum_sha256": "a1010b0e029ad0b8",
+      "date_to": "2026-12-17",
+      "checksum_sha256": "b6225d142b2c397d",
       "qc_passed": true
     }
   }
