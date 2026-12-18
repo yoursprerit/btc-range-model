@@ -1,18 +1,18 @@
 {
  "schema": "c2-positions/v1",
- "fetched_at_utc": "2026-12-17T21:40:57+00:00",
+ "fetched_at_utc": "2026-12-18T20:20:27+00:00",
  "strategy_id": 157874453,
- "book_as_of": "2026-12-16",
- "model_account_value": 93032.0,
+ "book_as_of": "2026-12-17",
+ "model_account_value": 94476.0,
  "starting_cash": 100000.0,
- "cash": 73898.7,
- "c2_return": -7.58,
+ "cash": 73914.5,
+ "c2_return": -6.14,
  "c2_return_label": "Cumul. Return",
  "positions": [
   {
    "key": "SATA",
    "symbol": "SATA",
-   "shares": 315.0,
+   "shares": 290.0,
    "avg_cost": 93.51084,
    "opened": "2026-10-13T19:30:31Z"
   },
@@ -22,6 +22,20 @@
    "shares": 226.0,
    "avg_cost": 64.62263,
    "opened": "2026-10-07T19:30:39Z"
+  },
+  {
+   "key": "GDX",
+   "symbol": "GDX",
+   "shares": 168.0,
+   "avg_cost": 77.435,
+   "opened": "2026-12-18T20:20:20Z"
+  },
+  {
+   "key": "NUGT",
+   "symbol": "NUGT",
+   "shares": 68.0,
+   "avg_cost": 106.3995,
+   "opened": "2026-12-18T20:20:21Z"
   },
   {
    "key": "ERX",
