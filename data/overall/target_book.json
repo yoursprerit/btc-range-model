@@ -1,44 +1,40 @@
 {
  "schema": "overall-target-book/v1",
- "generated_at_utc": "2026-12-18T13:21:31+00:00",
- "as_of": "2026-12-17",
+ "generated_at_utc": "2026-12-19T13:21:21+00:00",
+ "as_of": "2026-12-18",
  "profile": "Balanced",
  "book_mode": "paper",
  "weights": {
   "XLE": 0.1825174825174825,
   "XOP": 0.056643356643356645,
   "ERX": 0.06083916083916084,
-  "GDX": 0.18,
-  "NUGT": 0.1,
   "SATA": 0.3
  },
- "cash_weight": 0.12000000000000005,
+ "cash_weight": 0.39999999999999997,
  "exec_price": {
-  "XLE": 58.69,
-  "GDX": 77.26,
-  "ERX": 88.11,
-  "XOP": 156.74,
-  "NUGT": 105.98,
-  "SATA": 74.86
+  "XLE": 60.05,
+  "XOP": 160.0,
+  "ERX": 92.02,
+  "SATA": 76.47
  },
  "actions": [
   {
    "key": "GDX",
-   "action": "OPEN",
-   "decision": "ENTER \u2014 PURE-REGIME BUY",
-   "target": 0.18,
-   "in_pos": false,
-   "priority": 0.6890909090909092,
-   "exits_next_bar": false
+   "action": "CLOSE",
+   "decision": "EXIT NEXT BAR \u2014 D2 momentum fade",
+   "target": 0.0,
+   "in_pos": true,
+   "priority": null,
+   "exits_next_bar": true
   },
   {
    "key": "NUGT",
-   "action": "OPEN",
-   "decision": "ENTER \u2014 PURE-REGIME BUY",
-   "target": 0.1,
-   "in_pos": false,
-   "priority": 0.6580202029076762,
-   "exits_next_bar": false
+   "action": "CLOSE",
+   "decision": "EXIT NEXT BAR \u2014 D2 momentum fade",
+   "target": 0.0,
+   "in_pos": true,
+   "priority": null,
+   "exits_next_bar": true
   },
   {
    "key": "XLE",
@@ -46,7 +42,7 @@
    "decision": "LONG \u2014 HOLDING",
    "target": 0.1825174825174825,
    "in_pos": true,
-   "priority": 0.3486070604631487,
+   "priority": 0.5904761904761905,
    "exits_next_bar": false
   },
   {
@@ -55,7 +51,7 @@
    "decision": "LONG \u2014 HOLDING",
    "target": 0.06083916083916084,
    "in_pos": true,
-   "priority": 0.3431847086009775,
+   "priority": 0.5805790405183184,
    "exits_next_bar": false
   },
   {
@@ -64,11 +60,11 @@
    "decision": "LONG \u2014 HOLDING",
    "target": 0.056643356643356645,
    "in_pos": true,
-   "priority": 0.2466666666666667,
+   "priority": 0.4104761904761905,
    "exits_next_bar": false
   },
   {
-   "key": "PBW",
+   "key": "ARTY",
    "action": "WATCH",
    "decision": "WATCH \u2014 UPTREND (GATE PENDING)",
    "target": 0.0,
@@ -176,9 +172,9 @@
    "exits_next_bar": false
   },
   {
-   "key": "ARTY",
+   "key": "PBW",
    "action": "STAND ASIDE",
-   "decision": "STAND ASIDE \u2014 EXIT ACTIVE (D2 momentum fade)",
+   "decision": "STAND ASIDE \u2014 EXIT ACTIVE (D3 exhaustion)",
    "target": 0.0,
    "in_pos": false,
    "priority": null,
@@ -188,18 +184,18 @@
  "sata_cap": 0.3,
  "signal_audit": {
   "passed": true,
-  "checked_at_utc": "2026-12-18T13:21:30+00:00",
+  "checked_at_utc": "2026-12-19T13:21:20+00:00",
   "stale_apps": []
  },
  "signal_basis": {
-  "anchor_ct": "Dec 18, 2026 at 7:15 AM CST",
-  "equity_close": "2026-12-17",
-  "btc_bar_close_utc": "2026-12-18T12:00:00+00:00"
+  "anchor_ct": "Dec 19, 2026 at 7:15 AM CST",
+  "equity_close": "2026-12-18",
+  "btc_bar_close_utc": "2026-12-19T12:00:00+00:00"
  },
  "strategy_version": "v2",
- "code_sha": "f4bb12537e4c",
+ "code_sha": "a234fd014c8a",
  "signature": {
   "alg": "HMAC-SHA256",
-  "value": "9c8aa8eff621af5345774e2fadf74295ff40772f9d9a023db03e14d7aa2425d5"
+  "value": "6c3b7177a052442667a98c5004d9d7099f8d2c5069acbc49d89b0cb01572716d"
  }
 }
