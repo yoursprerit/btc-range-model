@@ -1,7 +1,7 @@
 {
  "schema": "overall-target-book/v1",
- "generated_at_utc": "2026-12-19T13:21:21+00:00",
- "as_of": "2026-12-18",
+ "generated_at_utc": "2026-12-20T13:18:23+00:00",
+ "as_of": "2026-12-19",
  "profile": "Balanced",
  "book_mode": "live",
  "weights": {
@@ -12,8 +12,8 @@
  },
  "cash_weight": 0.39999999999999997,
  "exec_price": {
-  "XLE": 60.05,
   "XOP": 160.0,
+  "XLE": 60.05,
   "ERX": 92.02,
   "SATA": 76.47
  },
@@ -184,18 +184,18 @@
  "sata_cap": 0.3,
  "signal_audit": {
   "passed": true,
-  "checked_at_utc": "2026-12-19T13:21:20+00:00",
+  "checked_at_utc": "2026-12-20T13:18:21+00:00",
   "stale_apps": []
  },
  "signal_basis": {
-  "anchor_ct": "Dec 19, 2026 at 7:15 AM CST",
+  "anchor_ct": "Dec 20, 2026 at 7:15 AM CST",
   "equity_close": "2026-12-18",
-  "btc_bar_close_utc": "2026-12-19T12:00:00+00:00"
+  "btc_bar_close_utc": "2026-12-20T12:00:00+00:00"
  },
  "strategy_version": "v2",
- "code_sha": "a234fd014c8a",
+ "code_sha": "c4ec732115a1",
  "signature": {
   "alg": "HMAC-SHA256",
-  "value": "c9c1bd9e7be9d991c0be1768cd69485d87546da6af103c1a07ca2806f2b6c4f8"
+  "value": "4e1120de90ef95dac5f82c8fa626724d598bcd992550b0a41a8d6a1691825660"
  }
 }
