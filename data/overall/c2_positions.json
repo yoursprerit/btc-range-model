@@ -1,12 +1,12 @@
 {
  "schema": "c2-positions/v1",
- "fetched_at_utc": "2026-12-18T21:29:05+00:00",
+ "fetched_at_utc": "2026-12-21T20:20:25+00:00",
  "strategy_id": 157874453,
- "book_as_of": "2026-12-17",
- "model_account_value": 94486.0,
+ "book_as_of": "2026-12-20",
+ "model_account_value": 94755.0,
  "starting_cash": 100000.0,
- "cash": 62933.8,
- "c2_return": -6.13,
+ "cash": 82870.1,
+ "c2_return": -5.86,
  "c2_return_label": "Cumul. Return",
  "positions": [
   {
@@ -22,20 +22,6 @@
    "shares": 226.0,
    "avg_cost": 64.62263,
    "opened": "2026-10-07T19:30:39Z"
-  },
-  {
-   "key": "GDX",
-   "symbol": "GDX",
-   "shares": 168.0,
-   "avg_cost": 77.435,
-   "opened": "2026-12-18T20:20:20Z"
-  },
-  {
-   "key": "NUGT",
-   "symbol": "NUGT",
-   "shares": 68.0,
-   "avg_cost": 106.3995,
-   "opened": "2026-12-18T20:20:21Z"
   },
   {
    "key": "ERX",
@@ -156,6 +142,32 @@
    "closed": "2026-11-30T20:20:18Z",
    "pnl": 1580.86,
    "commission": 7.8
+  },
+  {
+   "trade_id": 158571802,
+   "key": "GDX",
+   "symbol": "GDX",
+   "side": "long",
+   "quantity": 168.0,
+   "entry_px": 77.435,
+   "exit_px": 76.115,
+   "opened": "2026-12-18T20:20:20Z",
+   "closed": "2026-12-21T20:20:17Z",
+   "pnl": -225.12,
+   "commission": 3.36
+  },
+  {
+   "trade_id": 158571804,
+   "key": "NUGT",
+   "symbol": "NUGT",
+   "side": "long",
+   "quantity": 68.0,
+   "entry_px": 106.3995,
+   "exit_px": 104.9,
+   "opened": "2026-12-18T20:20:21Z",
+   "closed": "2026-12-21T20:20:17Z",
+   "pnl": -103.33,
+   "commission": 1.36
   }
  ]
 }
