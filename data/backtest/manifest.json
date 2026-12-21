@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-21",
-  "pull_ts_utc": "2026-12-21T13:16:48Z",
+  "pull_ts_utc": "2026-12-21T20:59:37Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -107,7 +107,7 @@
       "rows": 1146,
       "date_from": "2023-11-01",
       "date_to": "2026-12-20",
-      "checksum_sha256": "30ed76632856f55a",
+      "checksum_sha256": "e572d6f686b29fae",
       "qc_passed": true
     },
     "btc_usd_daily": {
@@ -123,28 +123,28 @@
     "mstr_daily": {
       "file": "mstr_daily.csv",
       "ticker": "MSTR",
-      "rows": 786,
+      "rows": 787,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-18",
-      "checksum_sha256": "678bdecf80d406fc",
+      "date_to": "2026-12-21",
+      "checksum_sha256": "84f1c9b39cbb1211",
       "qc_passed": true
     },
     "mstu_daily": {
       "file": "mstu_daily.csv",
       "ticker": "MSTU",
-      "rows": 566,
+      "rows": 567,
       "date_from": "2024-09-18",
-      "date_to": "2026-12-18",
-      "checksum_sha256": "432a57b0e3a5ad3a",
+      "date_to": "2026-12-21",
+      "checksum_sha256": "b8331a709b44b298",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
       "file": "mstu_synthetic_daily.csv",
       "ticker": "MSTU (OLS-synthetic)",
-      "rows": 786,
+      "rows": 787,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-18",
-      "checksum_sha256": "a1f65a17b3ba9ac3",
+      "date_to": "2026-12-21",
+      "checksum_sha256": "6fc6527a40f8bdf3",
       "qc_passed": true
     },
     "eth_usd_daily": {
