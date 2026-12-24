@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-24",
-  "pull_ts_utc": "2026-12-24T18:38:05Z",
+  "pull_ts_utc": "2026-12-24T19:28:26Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -126,7 +126,7 @@
       "rows": 790,
       "date_from": "2023-11-01",
       "date_to": "2026-12-24",
-      "checksum_sha256": "af3d988301fe4cbd",
+      "checksum_sha256": "12db22f79c806c8f",
       "qc_passed": true
     },
     "mstu_daily": {
@@ -135,7 +135,7 @@
       "rows": 570,
       "date_from": "2024-09-18",
       "date_to": "2026-12-24",
-      "checksum_sha256": "3244ccc9ee20437d",
+      "checksum_sha256": "fb1544989997b863",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
