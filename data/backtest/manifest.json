@@ -1,73 +1,73 @@
 {
   "version": "v3",
   "pull_date": "2026-12-25",
-  "pull_ts_utc": "2026-12-25T00:03:31Z",
+  "pull_ts_utc": "2026-12-25T13:16:48Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
     "oc_hash_rate": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 15,
+      "coinmetrics_rows": 16,
       "fetched": true
     },
     "oc_difficulty": {
       "last_real": "2026-12-08",
-      "carried_rows": 15,
+      "carried_rows": 16,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_n_transactions": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 15,
+      "coinmetrics_rows": 16,
       "fetched": true
     },
     "oc_miners_revenue": {
       "last_real": "2026-12-08",
-      "carried_rows": 15,
+      "carried_rows": 16,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_n_unique_addresses": {
       "last_real": "2026-12-08",
-      "carried_rows": 15,
+      "carried_rows": 16,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_transaction_fees_usd": {
       "last_real": "2026-12-08",
-      "carried_rows": 15,
+      "carried_rows": 16,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_mempool_size": {
       "last_real": "2026-12-09",
-      "carried_rows": 14,
+      "carried_rows": 15,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_estimated_transaction_volume_usd": {
       "last_real": "2026-12-08",
-      "carried_rows": 15,
+      "carried_rows": 16,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_market_cap": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 15,
+      "coinmetrics_rows": 16,
       "fetched": true
     },
     "oc_avg_block_size": {
       "last_real": "2026-12-08",
-      "carried_rows": 15,
+      "carried_rows": 16,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_cost_per_transaction": {
       "last_real": "2026-12-08",
-      "carried_rows": 15,
+      "carried_rows": 16,
       "coinmetrics_rows": 0,
       "fetched": true
     }
@@ -104,20 +104,20 @@
         "cb_premium_ma3",
         "cb_premium_z7"
       ],
-      "rows": 1149,
+      "rows": 1150,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-23",
-      "checksum_sha256": "01901b0ae4de48d8",
+      "date_to": "2026-12-24",
+      "checksum_sha256": "2e7e1d71a7865f84",
       "qc_passed": true
     },
     "btc_usd_daily": {
       "file": "btc_usd_daily.csv",
       "ticker": "BTC-USD (Binance BTCUSDT, 12:00-UTC bars)",
       "note": "volume is in BTC (base asset); all volume features are scale-invariant",
-      "rows": 1149,
+      "rows": 1150,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-23",
-      "checksum_sha256": "ab380e9d393b8b88",
+      "date_to": "2026-12-24",
+      "checksum_sha256": "a5d24e41d94a12cc",
       "qc_passed": true
     },
     "mstr_daily": {
@@ -126,7 +126,7 @@
       "rows": 790,
       "date_from": "2023-11-01",
       "date_to": "2026-12-24",
-      "checksum_sha256": "d54b5fd5d47a5489",
+      "checksum_sha256": "ea8a5fea2a2411cc",
       "qc_passed": true
     },
     "mstu_daily": {
@@ -135,7 +135,7 @@
       "rows": 570,
       "date_from": "2024-09-18",
       "date_to": "2026-12-24",
-      "checksum_sha256": "084a2eaaaffda760",
+      "checksum_sha256": "834dd93e504a80f1",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
@@ -151,10 +151,10 @@
       "file": "eth_usd_daily.csv",
       "ticker": "ETH-USD (Binance ETHUSDT, 12:00-UTC bars)",
       "note": "spot-ETH sleeve traded off the BTC CT signal; same bar anchor as BTC so the fill lands on the signal bar's close. Live execution is via the ETHA ETF (cf. BTC\u2192IBIT). Volume is in ETH (base asset); volume features are scale-invariant.",
-      "rows": 1149,
+      "rows": 1150,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-23",
-      "checksum_sha256": "5fe9b950c385f7d7",
+      "date_to": "2026-12-24",
+      "checksum_sha256": "24a49dc21c4d7c5f",
       "qc_passed": true
     }
   }
