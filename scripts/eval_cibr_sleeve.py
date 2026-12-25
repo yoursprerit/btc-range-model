@@ -42,6 +42,15 @@ RULES = {   # name -> TickerConfig overrides (fixed_stop 1.0 = signal-exit only)
     "dual10/50 (hold-out best, in-sample)": dict(strategy_mode="dual_ma", ma_fast=10, ma_slow=50, ma_window=50),
 }
 
+# Divergence Pure-Regime candidates (scripts' `--divergence` mode).  Thresholds are
+# multiples of the signal's own OOS error std (sweep: top-3 by 2021-24 train Sharpe).
+_DIV = dict(strategy_mode="divergence", ma_window=50, use_d1_exit=True, d1_errlo_min=0.233)
+DIV_RULES = {
+    "div U.385/D-.577/V.97 (train pick)": dict(_DIV, u1_errhi_min=0.385, d2_errhi_max=-0.577, v_errlo_min=0.97),
+    "div U.385/D-.577/V1.29":             dict(_DIV, u1_errhi_min=0.385, d2_errhi_max=-0.577, v_errlo_min=1.29),
+    "div U.192/D-.577/V.97":              dict(_DIV, u1_errhi_min=0.192, d2_errhi_max=-0.577, v_errlo_min=0.97),
+}
+
 
 def cibr_cfg(**kw):
     return replace(tc.CONFIGS["ARTY"], key="CIBR", name="First Trust NASDAQ Cybersecurity ETF",
@@ -86,7 +95,8 @@ def main():
     out = dict(asof=str(oc.returns_matrix(base).index[-1])[:10], base={f"{p}|{w}": v for (p, w), v in base_tab.items()},
                rules={})
     oc.ASSET_META["CIBR"] = dict(name="Cybersecurity", kind="core")
-    for name, kw in RULES.items():
+    rules = DIV_RULES if "--divergence" in sys.argv else RULES
+    for name, kw in rules.items():
         cfg = cibr_cfg(**kw)
         tc.CONFIGS["CIBR"] = cfg
         sl = oc.run_asset(cfg, version="v2")
@@ -101,7 +111,7 @@ def main():
         out["rules"][name] = dict(sleeve={w: m for w, m in sm.items()}, n_trades=r["n_trades"],
                                   port={f"{p}|{w}": v for (p, w), v in tab.items()},
                                   avg_w=wts, avg_w_ytd=wts_ytd)
-    Path(sys.argv[1] if len(sys.argv) > 1 else "cibr_eval.json").write_text(json.dumps(out, indent=1, default=float))
+    Path([a for a in sys.argv[1:] if not a.startswith("--")][0] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "cibr_eval.json").write_text(json.dumps(out, indent=1, default=float))
     print("saved")
 
 
