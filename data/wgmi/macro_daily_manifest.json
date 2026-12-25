@@ -1,10 +1,10 @@
 {
  "key": "WGMI",
  "source": "yahoo-live",
- "saved_at_utc": "2026-12-03T13:21:26+00:00",
- "rows": 1209,
+ "saved_at_utc": "2026-12-25T21:11:58+00:00",
+ "rows": 1225,
  "date_from": "2022-02-08",
- "date_to": "2026-12-02",
+ "date_to": "2026-12-24",
  "columns": [
   "px_open",
   "px_high",
@@ -47,18 +47,18 @@
   "vix_close",
   "vix_volume"
  ],
- "checksum_sha256": "75b94f7c29f4a05e",
+ "checksum_sha256": "f20fe4881bfeed63",
  "qc_passed": true,
  "qc_checks": [
   {
    "name": "non_empty",
    "passed": true,
-   "detail": "1209 rows"
+   "detail": "1225 rows"
   },
   {
    "name": "min_rows",
    "passed": true,
-   "detail": "1209 rows (need \u2265 260)"
+   "detail": "1225 rows (need \u2265 260)"
   },
   {
    "name": "index_sane",
@@ -68,7 +68,7 @@
   {
    "name": "price_positive_finite",
    "passed": true,
-   "detail": "px_close: 1209 non-null values"
+   "detail": "px_close: 1225 non-null values"
   },
   {
    "name": "required_columns",
@@ -88,12 +88,12 @@
   {
    "name": "no_row_regression",
    "passed": true,
-   "detail": "1209 rows vs snapshot 1208"
+   "detail": "1225 rows vs snapshot 1210"
   },
   {
    "name": "no_span_regression",
    "passed": true,
-   "detail": "last 2026-12-02 vs snapshot 2026-12-01"
+   "detail": "last 2026-12-24 vs snapshot 2026-12-03"
   },
   {
    "name": "no_missing_recent_sessions",
@@ -104,11 +104,6 @@
    "name": "history_agreement",
    "passed": true,
    "detail": "0/119 overlapping daily returns disagree with the snapshot (tolerance 0.001)"
-  },
-  {
-   "name": "nasdaq_crosscheck",
-   "passed": true,
-   "detail": "1 new-session close(s) verified against Nasdaq"
   }
  ]
 }
