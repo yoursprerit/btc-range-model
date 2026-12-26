@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-26",
-  "pull_ts_utc": "2026-12-26T17:36:49Z",
+  "pull_ts_utc": "2026-12-26T17:58:23Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
