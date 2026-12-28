@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-28",
-  "pull_ts_utc": "2026-12-28T22:17:21Z",
+  "pull_ts_utc": "2026-12-28T23:16:35Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -51,7 +51,7 @@
       "last_real": "2026-12-08",
       "carried_rows": 19,
       "coinmetrics_rows": 0,
-      "fetched": false
+      "fetched": true
     },
     "oc_market_cap": {
       "last_real": "2026-12-08",
@@ -96,10 +96,10 @@
         "oc_n_unique_addresses",
         "oc_transaction_fees_usd",
         "oc_mempool_size",
+        "oc_estimated_transaction_volume_usd",
         "oc_market_cap",
         "oc_avg_block_size",
         "oc_cost_per_transaction",
-        "oc_estimated_transaction_volume_usd",
         "cb_premium",
         "cb_premium_ma3",
         "cb_premium_z7"
@@ -107,7 +107,7 @@
       "rows": 1153,
       "date_from": "2023-11-01",
       "date_to": "2026-12-27",
-      "checksum_sha256": "fa769d72ed7272f4",
+      "checksum_sha256": "811eb0da66120986",
       "qc_passed": true
     },
     "btc_usd_daily": {
