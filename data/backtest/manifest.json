@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-28",
-  "pull_ts_utc": "2026-12-28T23:16:35Z",
+  "pull_ts_utc": "2026-12-28T23:44:49Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -126,7 +126,7 @@
       "rows": 791,
       "date_from": "2023-11-01",
       "date_to": "2026-12-28",
-      "checksum_sha256": "26cb1c7a3df3f8e7",
+      "checksum_sha256": "6f5cda43818ca04f",
       "qc_passed": true
     },
     "mstu_daily": {
