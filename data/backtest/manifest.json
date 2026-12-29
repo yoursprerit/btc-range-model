@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-29",
-  "pull_ts_utc": "2026-12-29T13:16:43Z",
+  "pull_ts_utc": "2026-12-29T18:44:39Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -54,10 +54,10 @@
       "fetched": true
     },
     "oc_market_cap": {
-      "last_real": "2026-12-27",
+      "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 1,
-      "fetched": false
+      "coinmetrics_rows": 20,
+      "fetched": true
     },
     "oc_avg_block_size": {
       "last_real": "2026-12-08",
@@ -97,9 +97,9 @@
         "oc_transaction_fees_usd",
         "oc_mempool_size",
         "oc_estimated_transaction_volume_usd",
+        "oc_market_cap",
         "oc_avg_block_size",
         "oc_cost_per_transaction",
-        "oc_market_cap",
         "cb_premium",
         "cb_premium_ma3",
         "cb_premium_z7"
@@ -107,7 +107,7 @@
       "rows": 1154,
       "date_from": "2023-11-01",
       "date_to": "2026-12-28",
-      "checksum_sha256": "423cc99a5ff0f67a",
+      "checksum_sha256": "208c57611833ace8",
       "qc_passed": true
     },
     "btc_usd_daily": {
@@ -123,28 +123,28 @@
     "mstr_daily": {
       "file": "mstr_daily.csv",
       "ticker": "MSTR",
-      "rows": 791,
+      "rows": 792,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-28",
-      "checksum_sha256": "bf2af3bbfafbb297",
+      "date_to": "2026-12-29",
+      "checksum_sha256": "52d65328a6a3f78a",
       "qc_passed": true
     },
     "mstu_daily": {
       "file": "mstu_daily.csv",
       "ticker": "MSTU",
-      "rows": 571,
+      "rows": 572,
       "date_from": "2024-09-18",
-      "date_to": "2026-12-28",
-      "checksum_sha256": "f88de399b8e86425",
+      "date_to": "2026-12-29",
+      "checksum_sha256": "1b5d3fc4dac90312",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
       "file": "mstu_synthetic_daily.csv",
       "ticker": "MSTU (OLS-synthetic)",
-      "rows": 791,
+      "rows": 792,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-28",
-      "checksum_sha256": "1f429163349424ce",
+      "date_to": "2026-12-29",
+      "checksum_sha256": "8436cc2ed4912839",
       "qc_passed": true
     },
     "eth_usd_daily": {
