@@ -1,73 +1,73 @@
 {
   "version": "v3",
-  "pull_date": "2026-12-28",
-  "pull_ts_utc": "2026-12-28T23:44:49Z",
+  "pull_date": "2026-12-29",
+  "pull_ts_utc": "2026-12-29T13:16:43Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
     "oc_hash_rate": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 19,
+      "coinmetrics_rows": 20,
       "fetched": true
     },
     "oc_difficulty": {
       "last_real": "2026-12-08",
-      "carried_rows": 19,
+      "carried_rows": 20,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_n_transactions": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 19,
+      "coinmetrics_rows": 20,
       "fetched": true
     },
     "oc_miners_revenue": {
       "last_real": "2026-12-08",
-      "carried_rows": 19,
+      "carried_rows": 20,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_n_unique_addresses": {
       "last_real": "2026-12-08",
-      "carried_rows": 19,
+      "carried_rows": 20,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_transaction_fees_usd": {
       "last_real": "2026-12-08",
-      "carried_rows": 19,
+      "carried_rows": 20,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_mempool_size": {
       "last_real": "2026-12-09",
-      "carried_rows": 18,
+      "carried_rows": 19,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_estimated_transaction_volume_usd": {
       "last_real": "2026-12-08",
-      "carried_rows": 19,
+      "carried_rows": 20,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_market_cap": {
-      "last_real": "2026-12-08",
+      "last_real": "2026-12-27",
       "carried_rows": 0,
-      "coinmetrics_rows": 19,
-      "fetched": true
+      "coinmetrics_rows": 1,
+      "fetched": false
     },
     "oc_avg_block_size": {
       "last_real": "2026-12-08",
-      "carried_rows": 19,
+      "carried_rows": 20,
       "coinmetrics_rows": 0,
       "fetched": true
     },
     "oc_cost_per_transaction": {
       "last_real": "2026-12-08",
-      "carried_rows": 19,
+      "carried_rows": 20,
       "coinmetrics_rows": 0,
       "fetched": true
     }
@@ -97,27 +97,27 @@
         "oc_transaction_fees_usd",
         "oc_mempool_size",
         "oc_estimated_transaction_volume_usd",
-        "oc_market_cap",
         "oc_avg_block_size",
         "oc_cost_per_transaction",
+        "oc_market_cap",
         "cb_premium",
         "cb_premium_ma3",
         "cb_premium_z7"
       ],
-      "rows": 1153,
+      "rows": 1154,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-27",
-      "checksum_sha256": "811eb0da66120986",
+      "date_to": "2026-12-28",
+      "checksum_sha256": "423cc99a5ff0f67a",
       "qc_passed": true
     },
     "btc_usd_daily": {
       "file": "btc_usd_daily.csv",
       "ticker": "BTC-USD (Binance BTCUSDT, 12:00-UTC bars)",
       "note": "volume is in BTC (base asset); all volume features are scale-invariant",
-      "rows": 1153,
+      "rows": 1154,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-27",
-      "checksum_sha256": "d64fad6e8c017598",
+      "date_to": "2026-12-28",
+      "checksum_sha256": "be6a2bcee80f797c",
       "qc_passed": true
     },
     "mstr_daily": {
@@ -126,7 +126,7 @@
       "rows": 791,
       "date_from": "2023-11-01",
       "date_to": "2026-12-28",
-      "checksum_sha256": "6f5cda43818ca04f",
+      "checksum_sha256": "bf2af3bbfafbb297",
       "qc_passed": true
     },
     "mstu_daily": {
@@ -135,7 +135,7 @@
       "rows": 571,
       "date_from": "2024-09-18",
       "date_to": "2026-12-28",
-      "checksum_sha256": "3a045bde7ba2e539",
+      "checksum_sha256": "f88de399b8e86425",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
@@ -151,10 +151,10 @@
       "file": "eth_usd_daily.csv",
       "ticker": "ETH-USD (Binance ETHUSDT, 12:00-UTC bars)",
       "note": "spot-ETH sleeve traded off the BTC CT signal; same bar anchor as BTC so the fill lands on the signal bar's close. Live execution is via the ETHA ETF (cf. BTC\u2192IBIT). Volume is in ETH (base asset); volume features are scale-invariant.",
-      "rows": 1153,
+      "rows": 1154,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-27",
-      "checksum_sha256": "bb7d7f7505185a53",
+      "date_to": "2026-12-28",
+      "checksum_sha256": "384fc9ddc9a66063",
       "qc_passed": true
     }
   }
