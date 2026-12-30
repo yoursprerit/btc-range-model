@@ -25,6 +25,10 @@ on:
     - cron: "40 12 * * *"
     - cron: "40 14 * * *"
     - cron: "40 19 * * *"
+    # after the 4 PM ET close (20:00 UTC in summer, 21:00 in winter), so the
+    # app has a build carrying today's bar instead of one a session behind
+    - cron: "12 21 * * 1-5"
+    - cron: "42 22 * * 1-5"
   push:
     paths:
       - "app/*.py"

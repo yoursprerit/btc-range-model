@@ -841,16 +841,30 @@ if _missing:
 # "proper data/signal refresh" step — and only if the recompute is STILL stale
 # does the cockpit raise the flashing stale-signals alert below.
 _AUDIT = fr.audit_universe(results, parent_order=ov.PARENT_KEYS)
+
+
+def _recompute_live(flag: str) -> None:
+    """Drop the cached universe so the next run recomputes it from live data."""
+    st.session_state[flag] = True
+    get_results.clear()
+    # the per-generation / per-profile caches built on the universe
+    get_universe_pack.clear()
+    get_profile_pack.clear()
+    get_price_returns.clear()
+
+
 if not _AUDIT["passed"]:
     _retry_flag = f"overall_audit_retry::{_bucket()}"
     if not st.session_state.get(_retry_flag):
-        st.session_state[_retry_flag] = True
-        get_results.clear()
-        # the per-generation / per-profile caches built on the universe
-        get_universe_pack.clear()
-        get_profile_pack.clear()
-        get_price_returns.clear()
-        st.rerun()                      # recompute the whole universe fresh
+        # a live recompute takes minutes and blanks everything below the header
+        # while it runs, and the precomputed build is routinely a session behind
+        # after the 4 PM ET close — so show it at once and let the viewer choose
+        if get_results(_bucket()).get("from_snapshot"):
+            st.button("🔄 Recompute live now (can take several minutes)",
+                      on_click=_recompute_live, args=(_retry_flag,))
+        else:
+            _recompute_live(_retry_flag)
+            st.rerun()
 if not _AUDIT["passed"]:
     _stale_rows = [r for r in _AUDIT["rows"] if not r["fresh"]]
     _items = "".join(
@@ -867,8 +881,7 @@ if not _AUDIT["passed"]:
         "</style>"
         f"<div class='ov-stale-alert'>🚨 STALE SIGNALS — audit FAILED for "
         f"{len(_stale_rows)} of {len(_AUDIT['rows'])} signal apps "
-        f"({', '.join(_AUDIT['stale_apps'])}). A forced data refresh did not "
-        f"bring them current, so the combined strategy below is using "
+        f"({', '.join(_AUDIT['stale_apps'])}). These are not current, so the combined strategy below is using "
         f"out-of-date signals for the flagged assets — treat their "
         f"recommendations with caution.<ul>{_items}</ul></div>",
         unsafe_allow_html=True)

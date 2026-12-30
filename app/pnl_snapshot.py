@@ -200,7 +200,7 @@ def get_pack(snap: dict, version: str, name: str):
 
 def get_results(snap: dict | None, version: str) -> dict | None:
     """The snapshotted ``run_universe`` output for a single generation
-    (``"v1"`` / ``"v2"``) as ``dict(results=..., computed_at=...)``, or ``None``
+    (``"v1"`` / ``"v2"``) as ``dict(results=..., computed_at=..., from_snapshot=True)``, or ``None``
     when it is absent or the pinned datasets have changed since the build
     (every number is a pure function of strategy version + the data vintage,
     so an equal vintage means the live computation would be identical).  The
@@ -209,7 +209,8 @@ def get_results(snap: dict | None, version: str) -> dict | None:
         res = (snap or {}).get("results", {}).get(str(version).lower())
         if not res or snap.get("vintage_in") != ov.data_vintage():
             return None
-        return dict(results=res, computed_at=pd.Timestamp(snap["built_at"]))
+        return dict(results=res, computed_at=pd.Timestamp(snap["built_at"]),
+                    from_snapshot=True)
     except Exception:
         return None
 
