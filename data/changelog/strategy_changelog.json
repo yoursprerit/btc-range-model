@@ -1604,6 +1604,14 @@
    "description": "The backtest-data pull now retries each blockchain.info call (3 attempts, backoff, 4-minute budget), restores any metric it cannot fetch from the committed vintage and carries it forward up to 30 days (counted from the last real upstream value; was a 7-row ffill), and fills the newest rows of hash rate, transaction count and market cap from Coin Metrics' keyless community API when their level agrees within 30%. Active addresses is deliberately not mapped (a different quantity, ~1.36x). Pinned history is untouched; stale columns are listed under onchain_stale in manifest.json and as workflow warnings.",
    "impact": "2026-12-16: one timed-out metric (oc_n_unique_addresses) made the validator reject the whole refresh, so the 12-15 BTC bar never landed and the publish audit failed with BTC stale; blockchain.info's series also ended 12-08, which would have emptied the on-chain tail on 12-15.",
    "links": [{"label": "PR #285", "url": "https://github.com/yoursprerit/btc-range-model/pull/285"}]
+  },
+  {
+   "version": "v2",
+   "date": "2026-12-30",
+   "kind": "data",
+   "title": "A stalled on-chain feed no longer freezes the BTC signal",
+   "description": "The 30-day z-score of each on-chain metric now reads a flat window as 0 instead of 0/0 = NaN, in every live CT-model inference path (app/onchain_features.py). Before, the feature builders dropped those bars.",
+   "impact": "2026-12-29: blockchain.info had published nothing since 12-08 and oc_difficulty had been identical since 11-28, so the engine silently stopped at the 12-27 bar, the publish audit failed with BTC stale and the Target Book was withheld. All earlier predictions are unchanged."
   }
 ]
 }

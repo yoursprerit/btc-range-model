@@ -58,6 +58,9 @@ sys.path.insert(0, str(_ROOT))
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "app"))
+from onchain_features import zscore30  # noqa: E402
 import yfinance as yf
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -235,7 +238,7 @@ def build_ct_preds(df: pd.DataFrame,
     for col in [x for x in df.columns if x.startswith("oc_")]:
         s = df[col].astype(float); sl = np.log(s.replace(0, np.nan))
         f[f"{col}_d1"]  = sl.diff(1); f[f"{col}_d7"] = sl.diff(7)
-        f[f"{col}_z30"] = (sl - sl.rolling(30).mean()) / sl.rolling(30).std()
+        f[f"{col}_z30"] = zscore30(sl)
     nh, nl_ = h.shift(-1), l_.shift(-1)
     y_hi = (nh - c) / c; y_lo = (c - nl_) / c
     f["y_hi_ema3"] = y_hi.shift(1).ewm(span=3, adjust=False).mean()

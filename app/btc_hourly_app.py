@@ -26,6 +26,7 @@ except ImportError:
 
 # Interior-gap repair for the 12:00-UTC bar builder (same app/ directory).
 import hourly_gaps as _hg
+from onchain_features import zscore30
 
 # Data + figure helpers and the shared tab for the leveraged-pair plots
 # (same app/ directory; the GLDM and ticker apps import the same two).
@@ -1390,7 +1391,7 @@ def compute_daily_forecast(target_date_iso, data_end=None):
         s = df[col].astype(float); s_log = np.log(s.replace(0,np.nan))
         f[f"{col}_d1"]  = s_log.diff(1)
         f[f"{col}_d7"]  = s_log.diff(7)
-        f[f"{col}_z30"] = (s_log - s_log.rolling(30).mean())/s_log.rolling(30).std()
+        f[f"{col}_z30"] = zscore30(s_log)
     nh, nl = h.shift(-1), l_.shift(-1)
     y_hi = (nh-c)/c; y_lo = (c-nl)/c
     # Smoothed lag features (must match `src/pipeline_ct.py` exactly).
@@ -3280,7 +3281,7 @@ def _build_ct_batch_predictions(data_end=None):
         s = df[col].astype(float); s_log = np.log(s.replace(0,np.nan))
         f[f"{col}_d1"]  = s_log.diff(1)
         f[f"{col}_d7"]  = s_log.diff(7)
-        f[f"{col}_z30"] = (s_log - s_log.rolling(30).mean())/s_log.rolling(30).std()
+        f[f"{col}_z30"] = zscore30(s_log)
     nh, nl = h.shift(-1), l_.shift(-1)
     y_hi = (nh-c)/c; y_lo = (c-nl)/c
     f["y_hi_ema3"] = y_hi.shift(1).ewm(span=3, adjust=False).mean()
@@ -3515,7 +3516,7 @@ def _build_ct_predictions_extended(model_mtime: float = 0.0, data_end: str = "")
         s = df[col].astype(float); sl = np.log(s.replace(0, np.nan))
         feat[f"{col}_d1"]  = sl.diff(1)
         feat[f"{col}_d7"]  = sl.diff(7)
-        feat[f"{col}_z30"] = (sl - sl.rolling(30).mean())/sl.rolling(30).std()
+        feat[f"{col}_z30"] = zscore30(sl)
     nh, nl = h.shift(-1), l_.shift(-1)
     y_hi = (nh-c)/c; y_lo = (c-nl)/c
     feat["y_hi_ema3"] = y_hi.shift(1).ewm(span=3,adjust=False).mean()
@@ -4359,7 +4360,7 @@ def _build_backtest_preds(fetch_start_iso: str, fetch_end_iso: str,
     for col in [x for x in df.columns if x.startswith("oc_")]:
         s = df[col].astype(float); sl = np.log(s.replace(0, np.nan))
         feat[f"{col}_d1"]  = sl.diff(1); feat[f"{col}_d7"] = sl.diff(7)
-        feat[f"{col}_z30"] = (sl - sl.rolling(30).mean())/sl.rolling(30).std()
+        feat[f"{col}_z30"] = zscore30(sl)
     nh = h.shift(-1); nl = l_.shift(-1)
     y_hi = (nh-c)/c; y_lo = (c-nl)/c
     feat["y_hi_ema3"] = y_hi.shift(1).ewm(span=3,adjust=False).mean()
