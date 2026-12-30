@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-30",
-  "pull_ts_utc": "2026-12-30T13:16:40Z",
+  "pull_ts_utc": "2026-12-30T19:23:19Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -24,10 +24,10 @@
       "fetched": true
     },
     "oc_miners_revenue": {
-      "last_real": "2026-12-28",
+      "last_real": "2026-12-08",
       "carried_rows": 0,
-      "backup_rows": 1,
-      "fetched": false
+      "backup_rows": 21,
+      "fetched": true
     },
     "oc_n_unique_addresses": {
       "last_real": "2026-12-08",
@@ -92,6 +92,7 @@
         "oc_hash_rate",
         "oc_difficulty",
         "oc_n_transactions",
+        "oc_miners_revenue",
         "oc_n_unique_addresses",
         "oc_transaction_fees_usd",
         "oc_mempool_size",
@@ -99,7 +100,6 @@
         "oc_market_cap",
         "oc_avg_block_size",
         "oc_cost_per_transaction",
-        "oc_miners_revenue",
         "cb_premium",
         "cb_premium_ma3",
         "cb_premium_z7"
@@ -107,7 +107,7 @@
       "rows": 1155,
       "date_from": "2023-11-01",
       "date_to": "2026-12-29",
-      "checksum_sha256": "9c16f5e61638eb67",
+      "checksum_sha256": "0f378d3770c4eed2",
       "qc_passed": true
     },
     "btc_usd_daily": {
@@ -123,28 +123,28 @@
     "mstr_daily": {
       "file": "mstr_daily.csv",
       "ticker": "MSTR",
-      "rows": 792,
+      "rows": 793,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-29",
-      "checksum_sha256": "c42c6b0a414a02f2",
+      "date_to": "2026-12-30",
+      "checksum_sha256": "66c26829cc5fc6ca",
       "qc_passed": true
     },
     "mstu_daily": {
       "file": "mstu_daily.csv",
       "ticker": "MSTU",
-      "rows": 572,
+      "rows": 573,
       "date_from": "2024-09-18",
-      "date_to": "2026-12-29",
-      "checksum_sha256": "6914a5a7b1bab5b0",
+      "date_to": "2026-12-30",
+      "checksum_sha256": "016b004166334680",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
       "file": "mstu_synthetic_daily.csv",
       "ticker": "MSTU (OLS-synthetic)",
-      "rows": 792,
+      "rows": 793,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-29",
-      "checksum_sha256": "8436cc2ed4912839",
+      "date_to": "2026-12-30",
+      "checksum_sha256": "164e2f0bb9634aa6",
       "qc_passed": true
     },
     "eth_usd_daily": {
