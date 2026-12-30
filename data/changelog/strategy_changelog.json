@@ -1628,7 +1628,8 @@
    "date": "2026-12-30",
    "kind": "ui",
    "title": "Target Book history tab",
-   "description": "The Target Book page has a History tab: pick any past signal day to see the book as published, its changes from the previous book, the raw signed JSON, and the allocation over time."
+   "description": "The Target Book page has a History tab: pick any past signal day to see the book as published, its changes from the previous book, the raw signed JSON, and the allocation over time.",
+   "links": [{"label": "PR #287", "url": "https://github.com/yoursprerit/btc-range-model/pull/287"}]
   }
  ]
 }
