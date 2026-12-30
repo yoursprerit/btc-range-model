@@ -107,8 +107,8 @@ def _render_day(book: dict, prev: dict | None, versions: dict,
            or (versions.get(as_of) or {}).get("strategy_version"))
     aud = book.get("signal_audit")
 
-    bits = [f"Published **{fr.fmt_ct(book.get('generated_at_utc'))}**",
-            f"profile **{book.get('profile', '—')}**",
+    st.markdown(f"#### 🕒 Published {fr.fmt_ct(book.get('generated_at_utc'))}")
+    bits = [f"profile **{book.get('profile', '—')}**",
             f"logic **{str(ver).upper() if ver else 'unstamped'}**"]
     if not aud:
         bits.append("🕵️ audit not stamped")
@@ -218,7 +218,10 @@ def render(bucket: str, secret: str | None) -> None:
     cur = dates.index(st.session_state[_DATE_KEY])
     c[0].button("◀ Older", on_click=_step, args=(dates, -1), disabled=cur == 0,
                 use_container_width=True, key="tbh_older")
-    c[1].selectbox("As-of date (signal bar)", dates[::-1], key=_DATE_KEY)
+    c[1].selectbox(
+        "As-of date (signal bar) · publish time", dates[::-1], key=_DATE_KEY,
+        format_func=lambda d: f"{d}  ·  published "
+                              f"{fr.fmt_ct(by_date[d].get('generated_at_utc'))}")
     c[2].button("Newer ▶", on_click=_step, args=(dates, 1),
                 disabled=cur == len(dates) - 1, use_container_width=True,
                 key="tbh_newer")
@@ -240,6 +243,9 @@ def render(bucket: str, secret: str | None) -> None:
     with st.expander("All books as a table (weight %)"):
         table = (df * 100).round(1)
         table.index.name = "As-of"
+        table.insert(0, "Published (CT)",
+                     [fr.fmt_ct(by_date[d].get("generated_at_utc"))
+                      for d in table.index])
         st.dataframe(table, use_container_width=True)
         st.download_button("⬇️ CSV", data=table.to_csv(),
                            file_name="target_book_history.csv", mime="text/csv",
