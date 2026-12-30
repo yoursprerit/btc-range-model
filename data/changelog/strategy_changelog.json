@@ -1622,6 +1622,13 @@
    "description": "When blockchain.info is behind, the pull now fills nine of the eleven on-chain metrics from Coin Metrics or mempool.space, rescaled to blockchain.info's level and used only if the two agree over the last 90 real days. Mempool size and estimated transaction volume have no matching source, so their last value is held instead of expiring after 30 days. Pinned history is unchanged.",
    "impact": "blockchain.info has had nothing since 2026-12-08. Over the 180 days to then, the newly wired backups' daily changes correlated 0.84-0.95 with it; without them the carried values would have expired after 01-07 and left BTC stale again.",
    "links": [{"label": "PR #286", "url": "https://github.com/yoursprerit/btc-range-model/pull/286"}]
+  },
+  {
+   "version": "v2",
+   "date": "2026-12-30",
+   "kind": "ui",
+   "title": "Target Book history tab",
+   "description": "The Target Book page has a History tab: pick any past signal day to see the book as published, its changes from the previous book, the raw signed JSON, and the allocation over time."
   }
-]
+ ]
 }

@@ -15,6 +15,8 @@ It reads the committed ``data/overall/target_book.json`` (what the publish
 workflow writes to the branch / deploys with the app).  You can also generate a
 fresh **live preview** on demand, which runs the same engine path the publisher
 uses so the preview matches what a publish right now would emit.
+
+The **History** tab (``book_history_app.py``) shows past published books.
 """
 from __future__ import annotations
 
@@ -34,6 +36,7 @@ for _p in (str(_APP_DIR), str(_REPO_ROOT), str(_REPO_ROOT / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import book_history_app as bh              # noqa: E402
 import overall_core as ov                 # noqa: E402
 import ticker_config                       # noqa: E402
 import target_book as tb                   # noqa: E402
@@ -669,78 +672,87 @@ st.caption("The signed allocation the IBKR executor trades — mapped to the "
            "until the next morning** — only the 🚀 button below replaces it "
            "intraday.")
 
-_src = st.radio("Book source", ["📦 Published artifact", "🔬 Live preview"],
-                horizontal=True,
-                help="Published = the committed target_book(_live).json. Live "
-                     "preview = compute it now via the same engine the publisher "
-                     "uses (unsigned unless a secret is configured).")
 
-if _src.startswith("📦"):
-    _render_publish_button()
-    st.markdown("")
-    # Paper / Live account selector — Live appears once a live book is published.
-    _avail = [("Paper", BOOK_PATH)] + (
-        [("Live", BOOK_PATH_LIVE)] if BOOK_PATH_LIVE.exists() else [])
-    if len(_avail) > 1:
-        _pick = st.radio("Account", [n for n, _ in _avail], horizontal=True,
-                         key="tb_account", index=len(_avail) - 1,  # default: Live
-                         help="Paper and Live carry the same weights (idle → SATA) and are "
-                              "published as separate, differently-labelled books; the executor picks the "
-                              "one matching its --account-mode.")
-        _path = dict(_avail)[_pick]
-    else:
-        _path = BOOK_PATH
-    if _path.exists():
-        try:
-            payload = tb.loads(_path.read_text())
-            # freshness caption + 🕵️ Daily Audit bookkeeping (shared helpers so
-            # the publish time shown here matches the Daily Audit tab)
+def _render_current() -> None:
+    _src = st.radio("Book source", ["📦 Published artifact", "🔬 Live preview"],
+                    horizontal=True,
+                    help="Published = the committed target_book(_live).json. Live "
+                         "preview = compute it now via the same engine the publisher "
+                         "uses (unsigned unless a secret is configured).")
+
+    if _src.startswith("📦"):
+        _render_publish_button()
+        st.markdown("")
+        # Paper / Live account selector — Live appears once a live book is published.
+        _avail = [("Paper", BOOK_PATH)] + (
+            [("Live", BOOK_PATH_LIVE)] if BOOK_PATH_LIVE.exists() else [])
+        if len(_avail) > 1:
+            _pick = st.radio("Account", [n for n, _ in _avail], horizontal=True,
+                             key="tb_account", index=len(_avail) - 1,  # default: Live
+                             help="Paper and Live carry the same weights (idle → SATA) and are "
+                                  "published as separate, differently-labelled books; the executor picks the "
+                                  "one matching its --account-mode.")
+            _path = dict(_avail)[_pick]
+        else:
+            _path = BOOK_PATH
+        if _path.exists():
             try:
-                import freshness as _fr
-                st.caption(
-                    f"📋 Target Book generated & published "
-                    f"**{_fr.fmt_ct(payload.get('generated_at_utc'))}** from the "
-                    f"**{payload.get('as_of', '—')}** signal bar · 🔄 page data "
-                    f"refreshed **{_fr.fmt_ct(_fr.now_utc(), seconds=True)}**")
-                if _fr.publish_pending(payload.get("generated_at_utc")):
-                    st.warning(
-                        "⏳ **Today's ≈7:15 AM CT publish hasn't landed yet** — "
-                        "this is still **yesterday's** book. GitHub's scheduler "
-                        "often delivers the publish cycle late; this page picks "
-                        "up today's book automatically once it commits, or use "
-                        "🚀 **Publish new target book** above to publish now.")
-                _fr.record_refresh("TARGETBOOK", kind="targetbook",
-                                   app_label="📋 Target Book (IBKR)",
-                                   as_of=str(payload.get("as_of", "")),
-                                   generated_at_utc=str(payload.get("generated_at_utc", "")),
-                                   book_mode=str(payload.get("book_mode", "paper")),
-                                   profile=str(payload.get("profile", "")))
-            except Exception:
-                pass
-            _render_book(payload, source=f"`{_path.relative_to(_REPO_ROOT)}`")
-        except Exception as e:
-            st.error(f"Could not read the published book: {e}")
+                payload = tb.loads(_path.read_text())
+                # freshness caption + 🕵️ Daily Audit bookkeeping (shared helpers so
+                # the publish time shown here matches the Daily Audit tab)
+                try:
+                    import freshness as _fr
+                    st.caption(
+                        f"📋 Target Book generated & published "
+                        f"**{_fr.fmt_ct(payload.get('generated_at_utc'))}** from the "
+                        f"**{payload.get('as_of', '—')}** signal bar · 🔄 page data "
+                        f"refreshed **{_fr.fmt_ct(_fr.now_utc(), seconds=True)}**")
+                    if _fr.publish_pending(payload.get("generated_at_utc")):
+                        st.warning(
+                            "⏳ **Today's ≈7:15 AM CT publish hasn't landed yet** — "
+                            "this is still **yesterday's** book. GitHub's scheduler "
+                            "often delivers the publish cycle late; this page picks "
+                            "up today's book automatically once it commits, or use "
+                            "🚀 **Publish new target book** above to publish now.")
+                    _fr.record_refresh("TARGETBOOK", kind="targetbook",
+                                       app_label="📋 Target Book (IBKR)",
+                                       as_of=str(payload.get("as_of", "")),
+                                       generated_at_utc=str(payload.get("generated_at_utc", "")),
+                                       book_mode=str(payload.get("book_mode", "paper")),
+                                       profile=str(payload.get("profile", "")))
+                except Exception:
+                    pass
+                _render_book(payload, source=f"`{_path.relative_to(_REPO_ROOT)}`")
+            except Exception as e:
+                st.error(f"Could not read the published book: {e}")
+        else:
+            st.warning(f"No published target book found at "
+                       f"`{_path.relative_to(_REPO_ROOT)}`.")
+            st.markdown(
+                "Publish one with the **Publish target book (IBKR Option C)** GitHub "
+                "Action (or `python scripts/publish_target_book.py`), then it appears "
+                "here. Meanwhile you can use **🔬 Live preview** above.")
     else:
-        st.warning(f"No published target book found at "
-                   f"`{_path.relative_to(_REPO_ROOT)}`.")
-        st.markdown(
-            "Publish one with the **Publish target book (IBKR Option C)** GitHub "
-            "Action (or `python scripts/publish_target_book.py`), then it appears "
-            "here. Meanwhile you can use **🔬 Live preview** above.")
-else:
-    profile = st.session_state.get("overall_risk_profile", ov.DEFAULT_PROFILE)
-    if profile not in ov.RISK_PROFILES:
-        profile = ov.DEFAULT_PROFILE
-    st.caption(f"Live preview uses the **{profile}** profile "
-               "(switch it on the 🧭 Overall Trading → Live tab).")
-    if st.button("▶️ Generate live preview", type="primary"):
-        st.session_state["_tb_preview_ready"] = True
-    if st.session_state.get("_tb_preview_ready"):
-        try:
-            payload = _live_payload(profile, _bucket())
-            secret = _secret()
-            if secret:                       # sign so the preview verifies too
-                payload = tb.sign(payload, secret)
-            _render_book(payload, source="live engine run")
-        except Exception as e:
-            st.error(f"Live preview failed: {e}")
+        profile = st.session_state.get("overall_risk_profile", ov.DEFAULT_PROFILE)
+        if profile not in ov.RISK_PROFILES:
+            profile = ov.DEFAULT_PROFILE
+        st.caption(f"Live preview uses the **{profile}** profile "
+                   "(switch it on the 🧭 Overall Trading → Live tab).")
+        if st.button("▶️ Generate live preview", type="primary"):
+            st.session_state["_tb_preview_ready"] = True
+        if st.session_state.get("_tb_preview_ready"):
+            try:
+                payload = _live_payload(profile, _bucket())
+                secret = _secret()
+                if secret:                       # sign so the preview verifies too
+                    payload = tb.sign(payload, secret)
+                _render_book(payload, source="live engine run")
+            except Exception as e:
+                st.error(f"Live preview failed: {e}")
+
+
+_tab_now, _tab_hist = st.tabs(["📌 Current book", "🕰️ History"])
+with _tab_now:
+    _render_current()
+with _tab_hist:
+    bh.render(_bucket(), _secret())
