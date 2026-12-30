@@ -1,28 +1,21 @@
 {
  "schema": "overall-daily-audit/v1",
- "generated_at_utc": "2026-12-30T01:21:45+00:00",
- "generated_at_ct": "Dec 29, 2026 at 7:21:45 PM CST",
+ "generated_at_utc": "2026-12-30T02:00:24+00:00",
+ "generated_at_ct": "Dec 29, 2026 at 8:00:24 PM CST",
  "scheduled_publish": "once daily at \u22487:15 AM US Central (\u224815 min after the 7:00-AM-CT Bitcoin daily-bar close), with catch-up retries until published; frozen until the next morning unless manually re-published from the UI",
  "overall": {
-  "as_of": "2026-12-28",
+  "as_of": "2026-12-29",
   "profile": "Balanced",
   "n_instruments": 18,
   "n_apps": 10,
-  "computed_at_utc": "2026-12-30T01:21:45+00:00"
+  "computed_at_utc": "2026-12-30T02:00:24+00:00"
  },
  "audit": {
-  "checked_at_utc": "2026-12-30T01:21:45+00:00",
-  "checked_at_ct": "Dec 29, 2026 at 7:21:45 PM CST",
-  "passed": false,
-  "stale_apps": [
-   "BTC"
-  ],
-  "stale_assets": [
-   "BTC",
-   "MSTR",
-   "MSTU",
-   "ETH"
-  ],
+  "checked_at_utc": "2026-12-30T02:00:23+00:00",
+  "checked_at_ct": "Dec 29, 2026 at 8:00:23 PM CST",
+  "passed": true,
+  "stale_apps": [],
+  "stale_assets": [],
   "rows": [
    {
     "app": "BTC",
@@ -33,12 +26,12 @@
      "MSTU",
      "ETH"
     ],
-    "actual_asof": "2026-12-27",
+    "actual_asof": "2026-12-28",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 6:00 AM CST (Bitcoin daily-bar close, 12:00 UTC)",
+    "actual_close": "Dec 29, 2026, 6:00 AM CST (Bitcoin daily-bar close, 12:00 UTC)",
     "expected_close": "Dec 29, 2026, 6:00 AM CST (Bitcoin daily-bar close, 12:00 UTC)",
-    "fresh": false,
-    "age_days": 1
+    "fresh": true,
+    "age_days": 0
    },
    {
     "app": "GLDM",
@@ -47,16 +40,16 @@
      "GLDM",
      "UGL"
     ],
-    "actual_asof": "2026-12-28",
+    "actual_asof": "2026-12-29",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
+    "actual_close": "Dec 29, 2026, 4:00 PM EST (US market close)",
     "expected_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
     "fresh": true,
     "age_days": 0,
     "data_gate": {
      "decision": "pinned",
      "source": "yahoo-live",
-     "served_through": "2026-12-28",
+     "served_through": "2026-12-29",
      "qc_passed": true,
      "failed_checks": [],
      "note": "snapshot already covers the last completed session"
@@ -69,16 +62,16 @@
      "GDX",
      "NUGT"
     ],
-    "actual_asof": "2026-12-28",
+    "actual_asof": "2026-12-29",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
+    "actual_close": "Dec 29, 2026, 4:00 PM EST (US market close)",
     "expected_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
     "fresh": true,
     "age_days": 0,
     "data_gate": {
      "decision": "pinned",
      "source": "yahoo-live",
-     "served_through": "2026-12-28",
+     "served_through": "2026-12-29",
      "qc_passed": true,
      "failed_checks": [],
      "note": "snapshot already covers the last completed session"
@@ -91,16 +84,16 @@
      "SOXX",
      "SOXL"
     ],
-    "actual_asof": "2026-12-28",
+    "actual_asof": "2026-12-29",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
+    "actual_close": "Dec 29, 2026, 4:00 PM EST (US market close)",
     "expected_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
     "fresh": true,
     "age_days": 0,
     "data_gate": {
      "decision": "pinned",
      "source": "yahoo-live",
-     "served_through": "2026-12-28",
+     "served_through": "2026-12-29",
      "qc_passed": true,
      "failed_checks": [],
      "note": "snapshot already covers the last completed session"
@@ -112,16 +105,16 @@
     "instruments": [
      "GRID"
     ],
-    "actual_asof": "2026-12-28",
+    "actual_asof": "2026-12-29",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
+    "actual_close": "Dec 29, 2026, 4:00 PM EST (US market close)",
     "expected_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
     "fresh": true,
     "age_days": 0,
     "data_gate": {
      "decision": "pinned",
      "source": "yahoo-live",
-     "served_through": "2026-12-28",
+     "served_through": "2026-12-29",
      "qc_passed": true,
      "failed_checks": [],
      "note": "snapshot already covers the last completed session"
@@ -135,16 +128,16 @@
      "XOP",
      "ERX"
     ],
-    "actual_asof": "2026-12-28",
+    "actual_asof": "2026-12-29",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
+    "actual_close": "Dec 29, 2026, 4:00 PM EST (US market close)",
     "expected_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
     "fresh": true,
     "age_days": 0,
     "data_gate": {
      "decision": "pinned",
      "source": "yahoo-live",
-     "served_through": "2026-12-28",
+     "served_through": "2026-12-29",
      "qc_passed": true,
      "failed_checks": [],
      "note": "snapshot already covers the last completed session"
@@ -156,16 +149,16 @@
     "instruments": [
      "REMX"
     ],
-    "actual_asof": "2026-12-28",
+    "actual_asof": "2026-12-29",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
+    "actual_close": "Dec 29, 2026, 4:00 PM EST (US market close)",
     "expected_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
     "fresh": true,
     "age_days": 0,
     "data_gate": {
      "decision": "pinned",
      "source": "yahoo-live",
-     "served_through": "2026-12-28",
+     "served_through": "2026-12-29",
      "qc_passed": true,
      "failed_checks": [],
      "note": "snapshot already covers the last completed session"
@@ -177,16 +170,16 @@
     "instruments": [
      "WGMI"
     ],
-    "actual_asof": "2026-12-28",
+    "actual_asof": "2026-12-29",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
+    "actual_close": "Dec 29, 2026, 4:00 PM EST (US market close)",
     "expected_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
     "fresh": true,
     "age_days": 0,
     "data_gate": {
      "decision": "pinned",
      "source": "yahoo-live",
-     "served_through": "2026-12-28",
+     "served_through": "2026-12-29",
      "qc_passed": true,
      "failed_checks": [],
      "note": "snapshot already covers the last completed session"
@@ -198,16 +191,16 @@
     "instruments": [
      "PBW"
     ],
-    "actual_asof": "2026-12-28",
+    "actual_asof": "2026-12-29",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
+    "actual_close": "Dec 29, 2026, 4:00 PM EST (US market close)",
     "expected_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
     "fresh": true,
     "age_days": 0,
     "data_gate": {
      "decision": "pinned",
      "source": "yahoo-live",
-     "served_through": "2026-12-28",
+     "served_through": "2026-12-29",
      "qc_passed": true,
      "failed_checks": [],
      "note": "snapshot already covers the last completed session"
@@ -219,16 +212,16 @@
     "instruments": [
      "ARTY"
     ],
-    "actual_asof": "2026-12-28",
+    "actual_asof": "2026-12-29",
     "expected_asof": "2026-12-28",
-    "actual_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
+    "actual_close": "Dec 29, 2026, 4:00 PM EST (US market close)",
     "expected_close": "Dec 28, 2026, 4:00 PM EST (US market close)",
     "fresh": true,
     "age_days": 0,
     "data_gate": {
      "decision": "pinned",
      "source": "yahoo-live",
-     "served_through": "2026-12-28",
+     "served_through": "2026-12-29",
      "qc_passed": true,
      "failed_checks": [],
      "note": "snapshot already covers the last completed session"
@@ -237,10 +230,14 @@
   ]
  },
  "target_book": {
-  "published": false,
-  "skip_reason": "signal-freshness audit failed: stale ['BTC']",
-  "withheld_since_ct": "2026-12-29",
-  "consecutive_withheld_days": 1
+  "published": true,
+  "skip_reason": null,
+  "withheld_since_ct": null,
+  "consecutive_withheld_days": 0,
+  "generated_at_utc": "2026-12-30T02:00:24+00:00",
+  "as_of": "2026-12-29",
+  "profile": "Balanced",
+  "signed": true
  },
  "strategy_version": "v2",
  "execution": {

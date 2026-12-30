@@ -1,74 +1,74 @@
 {
   "version": "v3",
   "pull_date": "2026-12-30",
-  "pull_ts_utc": "2026-12-30T01:18:51Z",
+  "pull_ts_utc": "2026-12-30T01:57:41Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
     "oc_hash_rate": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 20,
+      "backup_rows": 20,
       "fetched": true
     },
     "oc_difficulty": {
       "last_real": "2026-12-08",
-      "carried_rows": 20,
-      "coinmetrics_rows": 0,
+      "carried_rows": 0,
+      "backup_rows": 20,
       "fetched": true
     },
     "oc_n_transactions": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 20,
+      "backup_rows": 20,
       "fetched": true
     },
     "oc_miners_revenue": {
       "last_real": "2026-12-08",
-      "carried_rows": 20,
-      "coinmetrics_rows": 0,
+      "carried_rows": 0,
+      "backup_rows": 20,
       "fetched": true
     },
     "oc_n_unique_addresses": {
       "last_real": "2026-12-08",
-      "carried_rows": 20,
-      "coinmetrics_rows": 0,
+      "carried_rows": 0,
+      "backup_rows": 20,
       "fetched": true
     },
     "oc_transaction_fees_usd": {
       "last_real": "2026-12-08",
-      "carried_rows": 20,
-      "coinmetrics_rows": 0,
+      "carried_rows": 0,
+      "backup_rows": 20,
       "fetched": true
     },
     "oc_mempool_size": {
       "last_real": "2026-12-09",
       "carried_rows": 19,
-      "coinmetrics_rows": 0,
+      "backup_rows": 0,
       "fetched": true
     },
     "oc_estimated_transaction_volume_usd": {
       "last_real": "2026-12-08",
       "carried_rows": 20,
-      "coinmetrics_rows": 0,
+      "backup_rows": 0,
       "fetched": true
     },
     "oc_market_cap": {
       "last_real": "2026-12-08",
       "carried_rows": 0,
-      "coinmetrics_rows": 20,
+      "backup_rows": 20,
       "fetched": true
     },
     "oc_avg_block_size": {
       "last_real": "2026-12-08",
-      "carried_rows": 20,
-      "coinmetrics_rows": 0,
+      "carried_rows": 0,
+      "backup_rows": 20,
       "fetched": true
     },
     "oc_cost_per_transaction": {
       "last_real": "2026-12-08",
-      "carried_rows": 20,
-      "coinmetrics_rows": 0,
+      "carried_rows": 0,
+      "backup_rows": 20,
       "fetched": true
     }
   },
@@ -107,7 +107,7 @@
       "rows": 1154,
       "date_from": "2023-11-01",
       "date_to": "2026-12-28",
-      "checksum_sha256": "208c57611833ace8",
+      "checksum_sha256": "a770a793e4124261",
       "qc_passed": true
     },
     "btc_usd_daily": {

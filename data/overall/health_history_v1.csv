@@ -1724,14 +1724,14 @@ date,scope,key,status,dd,edge_pp,exp_pctl,n_trades
 2026-12-29,profile,Balanced,yellow,-0.2174,,,
 2026-12-29,profile,Growth,green,-0.267,,,
 2026-12-29,sleeve,ARTY,green,0.0,35.67,90.5,92.0
-2026-12-29,sleeve,BTC,yellow,-0.0197,38.63,,8.0
+2026-12-29,sleeve,BTC,yellow,-0.0197,38.96,,8.0
 2026-12-29,sleeve,ERX,warming,-0.2041,-0.0,,3.0
-2026-12-29,sleeve,ETH,red,-0.1192,38.69,,8.0
+2026-12-29,sleeve,ETH,red,-0.1192,37.59,,8.0
 2026-12-29,sleeve,GDX,green,-0.0146,16.57,42.3,100.0
 2026-12-29,sleeve,GLDM,red,-0.2023,3.85,,12.0
 2026-12-29,sleeve,GRID,red,-0.2467,-3.01,46.6,64.0
-2026-12-29,sleeve,MSTR,warming,-0.0378,48.14,,8.0
-2026-12-29,sleeve,MSTU,warming,-0.0713,81.63,,8.0
+2026-12-29,sleeve,MSTR,warming,-0.0378,49.85,,8.0
+2026-12-29,sleeve,MSTU,warming,-0.0713,83.72,,8.0
 2026-12-29,sleeve,NUGT,green,-0.0143,48.21,41.6,100.0
 2026-12-29,sleeve,OIH,warming,-0.2173,-0.0,,3.0
 2026-12-29,sleeve,PBW,green,-0.0648,38.08,87.8,81.0
@@ -1740,5 +1740,5 @@ date,scope,key,status,dd,edge_pp,exp_pctl,n_trades
 2026-12-29,sleeve,SOXX,warming,-0.2194,14.26,,10.0
 2026-12-29,sleeve,UGL,red,-0.426,7.49,,17.0
 2026-12-29,sleeve,WGMI,red,-0.3783,40.98,,19.0
-2026-12-29,sleeve,XLE,warming,-0.0987,-0.0,,3.0
+2026-12-29,sleeve,XLE,warming,-0.0987,0.0,,3.0
 2026-12-29,tracking,book_vs_replay,red,,-6.84,,151.0
