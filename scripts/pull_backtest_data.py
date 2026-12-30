@@ -361,22 +361,32 @@ def _checksum(df: pd.DataFrame) -> str:
 #   1. every call is retried with backoff inside a hard time budget;
 #   2. what still cannot be fetched is restored from the committed vintage and
 #      carried forward (``ONCHAIN_CARRY_LIMIT`` days) rather than dropped;
-#   3. for the metrics Coin Metrics' keyless community tier serves with the SAME
-#      definition and units, the carried tail is replaced by real values.
+#   3. the carried tail is replaced by real values from a BACKUP source (Coin
+#      Metrics' keyless community tier, or mempool.space), rescaled to
+#      blockchain.info's level.
 # The vintage freeze still pins history, so none of this can restate the past.
 ONCHAIN_ATTEMPTS = 3
 ONCHAIN_DEADLINE_S = 240            # whole on-chain phase, so 11 metrics x retries
                                     # can never eat the workflow's 20-minute budget
 ONCHAIN_CARRY_LIMIT = 30            # max days a last-known value is carried
 _CM_URL = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
-# Only metrics verified (2026-12-16) to match blockchain.info in units and level
-# (median ratio ~1.0).  NOT mapped: AdrActCnt (active addresses runs ~1.36x
-# blockchain.info's unique addresses — a different quantity) and every metric the
-# community tier withholds (difficulty, fees, revenue, block size, tx volume …).
-_CM_MAP = {"oc_hash_rate": "HashRate",
-           "oc_n_transactions": "TxCnt",
-           "oc_market_cap": "CapMrktCurUSD"}
-_CM_MAX_REL_GAP = 0.30   # refuse a CM series whose level disagrees by more than this
+_MEMPOOL_URL = "https://mempool.space/api/v1/mining/"
+_CM_METRICS = ("HashRate", "TxCnt", "CapMrktCurUSD", "AdrActCnt", "FeeTotNtv",
+               "IssTotUSD", "PriceUSD")
+# A backup is used only if, over the last real days, its ratio to blockchain.info
+# is stable and not far from 1 (a different unit or quantity fails one of these).
+# The median ratio is then applied, so no level step enters the features.  On
+# 180 days to 2026-12-08 the std of the log ratio was 0.01-0.13 for every backup
+# wired here; the rejected candidates for transaction volume ran 0.32 or more
+# and for mempool size 1.55.
+_BACKUP_CALIB_DAYS = 90
+_BACKUP_MIN_OVERLAP = 14
+_BACKUP_MAX_RATIO_SD = 0.15
+_BACKUP_MAX_REL_GAP = 0.30
+# No free source matches these.  Past the carry limit the last value is HELD, so
+# their features read "no change" instead of blanking every new bar.
+_HOLD_WITHOUT_BACKUP = frozenset({"oc_mempool_size",
+                                  "oc_estimated_transaction_volume_usd"})
 
 
 def _oc_col(metric: str) -> str:
@@ -414,42 +424,110 @@ def _fetch_onchain_metric(metric: str, deadline: float) -> pd.Series:
     raise RuntimeError(f"{ONCHAIN_ATTEMPTS} attempts failed: {last}")
 
 
-def _fetch_coinmetrics(start: str) -> dict:
-    """``{oc_col: daily Series}`` for ``_CM_MAP`` from Coin Metrics' community
-    API (complete UTC days only).  Best-effort: ``{}`` on any failure."""
+def _get_json(url: str, params: dict | None = None):
+    """Two attempts, then raise."""
     for attempt in (1, 2):
         try:
-            r = requests.get(_CM_URL, params={
-                "assets": "btc", "metrics": ",".join(_CM_MAP.values()),
-                "frequency": "1d", "start_time": start, "page_size": 10000,
-            }, timeout=(8, 25))
+            r = requests.get(url, params=params, timeout=(8, 25))
             r.raise_for_status()
-            data = r.json().get("data", [])
-            if not data:
-                raise ValueError("empty response")
-            cm = pd.DataFrame(data)
-            cm.index = pd.to_datetime(cm["time"]).dt.tz_localize(None).dt.normalize()
-            today = pd.Timestamp(datetime.now(timezone.utc).date())
-            cm = cm[cm.index < today]                      # drop an in-progress day
-            return {col: pd.to_numeric(cm[m], errors="coerce").dropna()
-                    for col, m in _CM_MAP.items() if m in cm.columns}
+            return r.json()
         except Exception as exc:
-            print(f"  [WARN] Coin Metrics attempt {attempt}: {exc}")
+            if attempt == 2:
+                raise
+            print(f"  [WARN] {url}: {exc}")
             time.sleep(2)
-    return {}
+
+
+def _today_utc() -> pd.Timestamp:
+    return pd.Timestamp(datetime.now(timezone.utc).date())
+
+
+def _fetch_coinmetrics(start: str) -> dict:
+    """``{oc_col: daily Series}`` from Coin Metrics' community API (complete
+    UTC days only).  Best-effort: ``{}`` on any failure."""
+    try:
+        data = _get_json(_CM_URL, {
+            "assets": "btc", "metrics": ",".join(_CM_METRICS),
+            "frequency": "1d", "start_time": start, "page_size": 10000,
+        }).get("data", [])
+        if not data:
+            raise ValueError("empty response")
+        cm = pd.DataFrame(data)
+        cm.index = pd.to_datetime(cm["time"]).dt.tz_localize(None).dt.normalize()
+        cm = cm[cm.index < _today_utc()]                # drop an in-progress day
+        cm = cm.reindex(columns=list(_CM_METRICS)).apply(pd.to_numeric,
+                                                         errors="coerce")
+    except Exception as exc:
+        print(f"  [WARN] Coin Metrics: {exc}")
+        return {}
+    fees = cm["FeeTotNtv"] * cm["PriceUSD"]
+    revenue = cm["IssTotUSD"] + fees
+    out = {"oc_hash_rate": cm["HashRate"],
+           "oc_n_transactions": cm["TxCnt"],
+           "oc_market_cap": cm["CapMrktCurUSD"],
+           "oc_n_unique_addresses": cm["AdrActCnt"],
+           "oc_transaction_fees_usd": fees,
+           "oc_miners_revenue": revenue,
+           "oc_cost_per_transaction": revenue / cm["TxCnt"]}
+    return {k: v.dropna() for k, v in out.items() if v.notna().any()}
+
+
+def _fetch_mempool_space() -> dict:
+    """``{oc_col: daily Series}`` for difficulty and average block size (MB)
+    from mempool.space.  Each is best-effort on its own."""
+    out: dict = {}
+    today = _today_utc()
+    try:                       # rows are [time, height, difficulty, change]
+        rows = _get_json(_MEMPOOL_URL + "difficulty-adjustments/1y")
+        d = pd.Series({pd.Timestamp(r[0], unit="s").normalize(): float(r[2])
+                       for r in rows}).sort_index()
+        days = pd.date_range(d.index[0], today - pd.Timedelta(days=1))
+        out["oc_difficulty"] = d.reindex(days, method="ffill").dropna()
+    except Exception as exc:
+        print(f"  [WARN] mempool.space difficulty: {exc}")
+    try:
+        rows = _get_json(_MEMPOOL_URL + "blocks/sizes-weights/1y")["sizes"]
+        d = pd.DataFrame(rows)
+        day = pd.to_datetime(d["timestamp"], unit="s").dt.normalize()
+        d = d.groupby(day)["avgSize"].mean() / 1e6
+        out["oc_avg_block_size"] = d[d.index < today]
+    except Exception as exc:
+        print(f"  [WARN] mempool.space block size: {exc}")
+    return out
+
+
+def _fetch_onchain_backups(start: str) -> dict:
+    return {**_fetch_coinmetrics(start), **_fetch_mempool_space()}
+
+
+def _calibrate(s: pd.Series, backup: pd.Series,
+               last_real: pd.Timestamp) -> float | None:
+    """Ratio that puts ``backup`` on ``s``'s level, or ``None`` if the two do
+    not agree well enough over the last real days."""
+    both = pd.concat([s.loc[:last_real], backup], axis=1, keys=["a", "b"]).dropna()
+    both = both[(both > 0).all(axis=1)]
+    both = both[both.index > last_real - pd.Timedelta(days=_BACKUP_CALIB_DAYS)]
+    if len(both) < _BACKUP_MIN_OVERLAP:
+        return None
+    log_ratio = np.log(both["a"] / both["b"])
+    ratio = float(np.exp(log_ratio.median()))
+    if (log_ratio.std() > _BACKUP_MAX_RATIO_SD
+            or abs(ratio - 1.0) > _BACKUP_MAX_REL_GAP):
+        return None
+    return ratio
 
 
 def _stale_onchain_tail(df: pd.DataFrame, onchain_frames: dict,
-                        prev: pd.DataFrame | None, cm: dict,
+                        prev: pd.DataFrame | None, backups: dict,
                         limit: int = ONCHAIN_CARRY_LIMIT):
     """Complete every ``oc_*`` column of ``df`` and report what was not fresh.
 
     Per metric: restore cells the pull lacks from the committed vintage ``prev``
     (this is what stops a failed metric dropping its whole column), carry the
-    last known value forward up to ``limit`` days, then — for ``_CM_MAP``
-    metrics — overwrite the carried cells with Coin Metrics values when its
-    level agrees with the last real blockchain.info value.  Only cells AFTER the
-    last real upstream point are ever touched.  Returns ``(df, report)``."""
+    last known value forward up to ``limit`` days, then overwrite the carried
+    cells with the metric's backup series when it passes ``_calibrate``.  Only
+    cells AFTER the last real upstream point are ever touched.  Metrics in
+    ``_HOLD_WITHOUT_BACKUP`` are not capped.  Returns ``(df, report)``."""
     df = df.copy()
     report: dict = {}
     for m in _ONCHAIN:
@@ -464,32 +542,34 @@ def _stale_onchain_tail(df: pd.DataFrame, onchain_frames: dict,
         else:                          # metric failed outright: start of the flat tail
             chg = s.ne(s.shift()) & s.notna()
             last_real = chg[chg].index.max() if chg.any() else None
-        n_cm, cm_idx = 0, s.index[:0]
-        c = cm.get(col)
-        if c is not None and len(c) and last_real is not None and last_real in s.index:
-            base, ref = s.get(last_real), c.get(last_real)
-            if (pd.notna(base) and pd.notna(ref) and base > 0
-                    and abs(ref / base - 1.0) <= _CM_MAX_REL_GAP):
-                tail = s.index[s.index > last_real].intersection(c.index)
-                s.loc[tail] = c.loc[tail].to_numpy()
-                n_cm, cm_idx = len(tail), tail
+        n_backup, backup_idx = 0, s.index[:0]
+        c = backups.get(col)
+        if c is not None and len(c) and last_real is not None:
+            ratio = _calibrate(s, c, last_real)
+            if ratio is None:
+                print(f"  [WARN] backup {col}: does not agree with the last "
+                      f"real values — not used")
             else:
-                print(f"  [WARN] Coin Metrics {col}: level disagrees with the last "
-                      f"real value — not used")
+                tail = s.index[s.index > last_real].intersection(c.dropna().index)
+                s.loc[tail] = c.loc[tail].to_numpy() * ratio
+                n_backup, backup_idx = len(tail), tail
         if last_real is not None:
             # The cap counts from the last REAL upstream point, not from the last
             # committed row (which may itself be a carried value), so a long
             # outage cannot be laundered into "fresh" by repeated refreshes.
             over = (s.index > last_real + pd.Timedelta(days=limit)) & \
-                ~s.index.isin(cm_idx)
-            s[over] = np.nan
+                ~s.index.isin(backup_idx)
+            if col in _HOLD_WITHOUT_BACKUP:
+                s = s.ffill()
+            else:
+                s[over] = np.nan
         df[col] = s
-        n_carried = (int(((s.index > last_real) & s.notna()).sum()) - n_cm
+        n_carried = (int(((s.index > last_real) & s.notna()).sum()) - n_backup
                      if last_real is not None else 0)
-        if n_carried > 0 or n_cm > 0:
+        if n_carried > 0 or n_backup > 0:
             report[col] = dict(
                 last_real=str(last_real.date()) if last_real is not None else None,
-                carried_rows=max(n_carried, 0), coinmetrics_rows=n_cm,
+                carried_rows=max(n_carried, 0), backup_rows=n_backup,
                 fetched=fresh is not None)
     return df, report
 
@@ -755,14 +835,14 @@ def main() -> int:
         _prev_rf = _prev_rf[~_prev_rf.index.duplicated(keep="last")].sort_index()
     except Exception:
         _prev_rf = None
-    _cm = _fetch_coinmetrics(FETCH_FROM) if ok_count < len(_ONCHAIN) or any(
+    _backups = _fetch_onchain_backups(FETCH_FROM) if ok_count < len(_ONCHAIN) or any(
         f.index.max() < df.index.max() - pd.Timedelta(days=2)
         for f in onchain_frames.values()) else {}
-    df, onchain_report = _stale_onchain_tail(df, onchain_frames, _prev_rf, _cm)
+    df, onchain_report = _stale_onchain_tail(df, onchain_frames, _prev_rf, _backups)
     for _c, _r in onchain_report.items():
         print(f"::warning::on-chain {_c}: last real upstream value {_r['last_real']}; "
               f"{_r['carried_rows']} row(s) carried forward, "
-              f"{_r['coinmetrics_rows']} filled from Coin Metrics")
+              f"{_r['backup_rows']} filled from a backup source")
 
     if cb_rows:
         cb_df = pd.DataFrame(cb_rows, columns=["ts","low","high","open","close","volume"])
@@ -841,7 +921,7 @@ def main() -> int:
         "generated_by":  "scripts/pull_backtest_data.py",
         "qc_all_passed": all_ok,
         # per on-chain column that was NOT fresh this pull: last real upstream date,
-        # rows carried forward from the committed vintage, rows filled from Coin Metrics
+        # rows carried forward from the committed vintage, rows filled from a backup
         "onchain_stale": onchain_report,
         "btc_bar_anchor": ("12:00 UTC (7am CT) — BTC OHLCV rebucketed from Binance "
                            "hourly to match the daily model and live view. Macro/on-chain "

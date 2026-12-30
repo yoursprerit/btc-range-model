@@ -26,6 +26,7 @@ _spec.loader.exec_module(pull)
 
 IDX = pd.date_range("2026-11-01", "2026-12-15", freq="D")
 LAST_REAL = pd.Timestamp("2026-12-07")
+MAPPED = ("oc_hash_rate", "oc_n_transactions", "oc_market_cap")
 
 
 def _frames(skip=()):
@@ -80,33 +81,52 @@ def test_carry_is_capped():
     assert pd.isna(df["oc_hash_rate"].iloc[-1])        # 8 stale days > 3-day cap
 
 
-def test_coinmetrics_fills_only_after_last_real_and_only_mapped_metrics():
+def test_backup_fills_only_after_last_real_and_is_rescaled():
     fr = _frames()
-    base = float(fr["oc_hash_rate"].iloc[-1])
-    cm = {c: pd.Series(base * 1.05, index=IDX) for c in pull._CM_MAP}
-    cm["oc_n_unique_addresses"] = pd.Series(1e9, index=IDX)    # unmapped: must be ignored
-    df, rep = pull._stale_onchain_tail(_df(fr), fr, _prev(fr), cm)
-    for c in pull._CM_MAP:
+    # the backup runs 1.25x high; the fill must come back on the real level
+    level = pd.Series(np.linspace(100, 130, 37), index=IDX[:37])
+    level = level.reindex(IDX).ffill()
+    backups = {c: level * 1.25 for c in MAPPED}
+    df, rep = pull._stale_onchain_tail(_df(fr), fr, _prev(fr), backups)
+    for c in MAPPED:
         assert df.loc[LAST_REAL, c] == fr[c].iloc[-1]          # last real untouched
-        assert df.loc[IDX[-1], c] == pytest.approx(base * 1.05)
-        assert rep[c]["coinmetrics_rows"] == 8
-    assert df["oc_n_unique_addresses"].iloc[-1] < 1e6          # not taken from CM
-    assert df["oc_difficulty"].iloc[-1] == fr["oc_difficulty"].iloc[-1]
+        assert df.loc[IDX[-1], c] == pytest.approx(130)
+        assert rep[c]["backup_rows"] == 8
+    assert rep["oc_difficulty"]["backup_rows"] == 0            # no backup given
 
 
-def test_coinmetrics_level_mismatch_is_refused():
+@pytest.mark.parametrize("backup", [
+    pd.Series(1e6, index=IDX),                                 # other unit
+    pd.Series(np.where(np.arange(len(IDX)) % 2, 80.0, 160.0), index=IDX),  # noise
+])
+def test_backup_that_disagrees_is_refused(backup):
     fr = _frames()
-    cm = {"oc_hash_rate": pd.Series(1e6, index=IDX)}           # wildly different level
-    df, rep = pull._stale_onchain_tail(_df(fr), fr, _prev(fr), cm)
+    df, rep = pull._stale_onchain_tail(_df(fr), fr, _prev(fr),
+                                       {"oc_hash_rate": backup})
     assert df["oc_hash_rate"].iloc[-1] == fr["oc_hash_rate"].iloc[-1]
-    assert rep["oc_hash_rate"]["coinmetrics_rows"] == 0
+    assert rep["oc_hash_rate"]["backup_rows"] == 0
+
+
+def test_backup_fill_is_not_capped():
+    fr = _frames()
+    backup = pd.Series(115.0, index=IDX)
+    df, _ = pull._stale_onchain_tail(_df(fr), fr, _prev(fr),
+                                     {"oc_hash_rate": backup}, limit=3)
+    assert df["oc_hash_rate"].notna().all()
+
+
+def test_metrics_without_a_backup_are_held_past_the_cap():
+    fr = _frames()
+    df, _ = pull._stale_onchain_tail(_df(fr), fr, _prev(fr), {}, limit=3)
+    for c in pull._HOLD_WITHOUT_BACKUP:
+        assert df[c].iloc[-1] == fr[c].iloc[-1]
 
 
 def test_history_before_last_real_is_never_touched():
     fr = _frames()
-    cm = {c: pd.Series(1.0, index=IDX) for c in pull._CM_MAP}
+    cm = {c: pd.Series(1.0, index=IDX) for c in MAPPED}
     df, _ = pull._stale_onchain_tail(_df(fr), fr, _prev(fr), cm)
-    for c in pull._CM_MAP:
+    for c in MAPPED:
         pd.testing.assert_series_equal(df[c][:LAST_REAL], fr[c], check_names=False,
                                        check_freq=False)
 
