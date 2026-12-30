@@ -1637,7 +1637,8 @@
    "kind": "ui",
    "title": "Overall tab no longer waits on a live recompute",
    "description": "When the precomputed build fails the signal-freshness audit (routine after the 4 PM ET close), the Overall tab shows it at once with the stale-signals alert and a button to recompute live, instead of recomputing automatically. Two weekday snapshot builds now run after the close.",
-   "impact": "A cold load that hit the automatic recompute took about 300 s in a test container."
+   "impact": "A cold load that hit the automatic recompute took about 300 s in a test container.",
+   "links": [{"label": "PR #288", "url": "https://github.com/yoursprerit/btc-range-model/pull/288"}]
   }
  ]
 }
