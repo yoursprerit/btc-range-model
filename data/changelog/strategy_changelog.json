@@ -1630,6 +1630,14 @@
    "title": "Target Book history tab",
    "description": "The Target Book page has a History tab: pick any past signal day to see the book as published, its changes from the previous book, the raw signed JSON, and the allocation over time.",
    "links": [{"label": "PR #287", "url": "https://github.com/yoursprerit/btc-range-model/pull/287"}]
+  },
+  {
+   "version": "v2",
+   "date": "2026-12-30",
+   "kind": "ui",
+   "title": "Overall tab no longer waits on a live recompute",
+   "description": "When the precomputed build fails the signal-freshness audit (routine after the 4 PM ET close), the Overall tab shows it at once with the stale-signals alert and a button to recompute live, instead of recomputing automatically. Two weekday snapshot builds now run after the close.",
+   "impact": "A cold load that hit the automatic recompute took about 300 s in a test container."
   }
  ]
 }
