@@ -198,6 +198,44 @@ def get_pack(snap: dict, version: str, name: str):
                 profile=name, curves={STRAT_CURVE: p["wf"]["equity"], **sh["base_curves"]})
 
 
+# ── live recomputes made by this process ──────────────────────────────────────
+# A live run tops up the datasets on disk, which changes the data vintage.  Both
+# memos are module globals on purpose: they must outlive the app's cache expiry
+# and "Refresh now", because the topped-up files do.
+_TOPPED_UP: dict = {}       # vintage after a top-up -> vintage of the checkout
+_LIVE: dict = {}            # version -> the last live run
+
+
+def _checkout_vintage(vintage: dict) -> dict:
+    """*vintage* with this process's own top-ups undone."""
+    return _TOPPED_UP.get(tuple(sorted(vintage.items())), vintage)
+
+
+def run_live(version: str) -> dict:
+    """``run_universe`` in this process, remembered for :func:`reusable_results`."""
+    before = ov.data_vintage()
+    results = ov.run_universe(version)
+    after = ov.data_vintage()
+    if after != before:
+        _TOPPED_UP[tuple(sorted(after.items()))] = _checkout_vintage(before)
+    hit = dict(results=results, computed_at=pd.Timestamp.utcnow())
+    if results:
+        _LIVE[str(version).lower()] = dict(hit, vintage=after)
+    return hit
+
+
+def reusable_results(snap: dict | None, version: str) -> dict | None:
+    """The newest results that need no recompute: the snapshot's, or those of a
+    later live run here on the same checkout (``reused=True``)."""
+    hit = get_results(snap, version)
+    live = _LIVE.get(str(version).lower())
+    if (live and _checkout_vintage(live["vintage"]) == _checkout_vintage(ov.data_vintage())
+            and (hit is None or live["computed_at"] > hit["computed_at"])):
+        return dict(results=live["results"], computed_at=live["computed_at"],
+                    reused=True)
+    return hit
+
+
 def get_results(snap: dict | None, version: str) -> dict | None:
     """The snapshotted ``run_universe`` output for a single generation
     (``"v1"`` / ``"v2"``) as ``dict(results=..., computed_at=..., from_snapshot=True)``, or ``None``
@@ -207,7 +245,7 @@ def get_results(snap: dict | None, version: str) -> dict | None:
     comparison is against the stamp taken before the build ran (``vintage_in``)."""
     try:
         res = (snap or {}).get("results", {}).get(str(version).lower())
-        if not res or snap.get("vintage_in") != ov.data_vintage():
+        if not res or snap.get("vintage_in") != _checkout_vintage(ov.data_vintage()):
             return None
         return dict(results=res, computed_at=pd.Timestamp(snap["built_at"]),
                     from_snapshot=True)

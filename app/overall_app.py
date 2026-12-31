@@ -61,6 +61,8 @@ import inspect as _inspect
 
 if not hasattr(fr, "audit_universe"):          # self-heal a stale module cache
     fr = importlib.reload(fr)
+if not hasattr(pnl_snap, "run_live"):
+    pnl_snap = importlib.reload(pnl_snap)
 
 
 def _stale_core(mod) -> bool:
@@ -305,10 +307,10 @@ def _get_results(bucket: str, version: str, use_snap: bool):
     if use_snap:
         # the universe run is the heaviest thing the web process does (tens of
         # seconds of CPU, repeated every 30 min); CI already did it daily
-        _hit = pnl_snap.get_results(get_pnl_snapshot(), version)
+        _hit = pnl_snap.reusable_results(get_pnl_snapshot(), version)
         if _hit is not None:
             return _hit
-    return dict(results=ov.run_universe(version), computed_at=pd.Timestamp.utcnow())
+    return pnl_snap.run_live(version)
 
 
 @st.cache_data(ttl=1800, show_spinner=False, max_entries=2)
@@ -859,7 +861,8 @@ if not _AUDIT["passed"]:
         # a live recompute takes minutes and blanks everything below the header
         # while it runs, and the precomputed build is routinely a session behind
         # after the 4 PM ET close — so show it at once and let the viewer choose
-        if get_results(_bucket()).get("from_snapshot"):
+        _held = get_results(_bucket())
+        if _held.get("from_snapshot") or _held.get("reused"):
             st.button("🔄 Recompute live now (can take several minutes)",
                       on_click=_recompute_live, args=(_retry_flag,))
         else:
