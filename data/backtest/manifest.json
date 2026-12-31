@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2026-12-31",
-  "pull_ts_utc": "2026-12-31T13:16:48Z",
+  "pull_ts_utc": "2026-12-31T19:44:56Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -66,10 +66,10 @@
       "fetched": true
     },
     "oc_cost_per_transaction": {
-      "last_real": "2026-12-29",
+      "last_real": "2026-12-08",
       "carried_rows": 0,
-      "backup_rows": 1,
-      "fetched": false
+      "backup_rows": 22,
+      "fetched": true
     }
   },
   "btc_bar_anchor": "12:00 UTC (7am CT) \u2014 BTC OHLCV rebucketed from Binance hourly to match the daily model and live view. Macro/on-chain remain calendar-date joined. Equities (MSTR/MSTU) remain exchange-session daily.",
@@ -107,7 +107,7 @@
       "rows": 1156,
       "date_from": "2023-11-01",
       "date_to": "2026-12-30",
-      "checksum_sha256": "e7c1cff9ddb3bd5e",
+      "checksum_sha256": "d20b124c6c85ee4d",
       "qc_passed": true
     },
     "btc_usd_daily": {
@@ -123,28 +123,28 @@
     "mstr_daily": {
       "file": "mstr_daily.csv",
       "ticker": "MSTR",
-      "rows": 793,
+      "rows": 794,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-30",
-      "checksum_sha256": "50e2d0c481e8b053",
+      "date_to": "2026-12-31",
+      "checksum_sha256": "d3141bc2434c0ef6",
       "qc_passed": true
     },
     "mstu_daily": {
       "file": "mstu_daily.csv",
       "ticker": "MSTU",
-      "rows": 573,
+      "rows": 574,
       "date_from": "2024-09-18",
-      "date_to": "2026-12-30",
-      "checksum_sha256": "ebfa76ca1c07c553",
+      "date_to": "2026-12-31",
+      "checksum_sha256": "93cdec1c81942464",
       "qc_passed": true
     },
     "mstu_synthetic_daily": {
       "file": "mstu_synthetic_daily.csv",
       "ticker": "MSTU (OLS-synthetic)",
-      "rows": 793,
+      "rows": 794,
       "date_from": "2023-11-01",
-      "date_to": "2026-12-30",
-      "checksum_sha256": "164e2f0bb9634aa6",
+      "date_to": "2026-12-31",
+      "checksum_sha256": "ae65125328c157ba",
       "qc_passed": true
     },
     "eth_usd_daily": {
