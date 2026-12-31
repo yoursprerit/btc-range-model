@@ -1645,7 +1645,8 @@
    "date": "2026-12-31",
    "kind": "ui",
    "title": "A live recompute no longer repeats every 30 minutes",
-   "description": "Recomputed results are kept until a newer precomputed build arrives or the app's data is updated, and the app's own data downloads no longer make it reject the build."
+   "description": "Recomputed results are kept until a newer precomputed build arrives or the app's data is updated, and the app's own data downloads no longer make it reject the build.",
+   "links": [{"label": "PR #289", "url": "https://github.com/yoursprerit/btc-range-model/pull/289"}]
   }
  ]
 }
