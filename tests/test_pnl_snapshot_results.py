@@ -34,3 +34,41 @@ def test_absent_snapshot_unknown_view_or_old_schema(monkeypatch):
     assert ps.get_results(_snap(), "combined") is None      # the app splices v1+v2
     old = dict(vintage_in=dict(_VIN), built_at="2026-10-12T20:00:00+00:00")
     assert ps.get_results(old, "v2") is None                # pre-results snapshot
+
+
+def _fake_engine(monkeypatch):
+    """A universe run that tops up the datasets, as the real engines do."""
+    disk = dict(_VIN)
+
+    def _run(version):
+        disk.update(sleeves_sha="topped-up")
+        return [{"key": f"live-{version}"}]
+
+    monkeypatch.setattr(ps.ov, "data_vintage", lambda: dict(disk))
+    monkeypatch.setattr(ps.ov, "run_universe", _run)
+    monkeypatch.setattr(ps, "_LIVE", {})
+    monkeypatch.setattr(ps, "_TOPPED_UP", {})
+    return disk
+
+
+def test_own_top_up_does_not_reject_the_snapshot(monkeypatch):
+    _fake_engine(monkeypatch)
+    ps.run_live("v2")
+    assert ps.get_results(_snap(), "v2")["results"] == [{"key": "B"}]
+    assert ps.get_results(_snap(), "v1") is not None
+
+
+def test_live_run_reused_until_a_newer_snapshot(monkeypatch):
+    _fake_engine(monkeypatch)
+    ps.run_live("v2")
+    hit = ps.reusable_results(_snap(), "v2")
+    assert hit["reused"] and hit["results"] == [{"key": "live-v2"}]
+    newer = dict(_snap(), built_at="2999-01-01T00:00:00+00:00")
+    assert ps.reusable_results(newer, "v2")["results"] == [{"key": "B"}]
+
+
+def test_live_run_dropped_when_the_checkout_changes(monkeypatch):
+    disk = _fake_engine(monkeypatch)
+    ps.run_live("v2")
+    disk.update(sleeves_sha="pulled-from-main")
+    assert ps.reusable_results(_snap(), "v2") is None
