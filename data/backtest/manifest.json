@@ -1,7 +1,7 @@
 {
   "version": "v3",
   "pull_date": "2027-01-01",
-  "pull_ts_utc": "2027-01-01T20:45:20Z",
+  "pull_ts_utc": "2027-01-01T21:15:25Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -107,7 +107,7 @@
       "rows": 1157,
       "date_from": "2023-11-01",
       "date_to": "2026-12-31",
-      "checksum_sha256": "099f552a847f1325",
+      "checksum_sha256": "29475c1e0c53710d",
       "qc_passed": true
     },
     "btc_usd_daily": {
