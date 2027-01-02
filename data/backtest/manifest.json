@@ -1,7 +1,7 @@
 {
   "version": "v3",
-  "pull_date": "2027-01-01",
-  "pull_ts_utc": "2027-01-01T21:15:25Z",
+  "pull_date": "2027-01-02",
+  "pull_ts_utc": "2027-01-02T02:36:05Z",
   "generated_by": "scripts/pull_backtest_data.py",
   "qc_all_passed": true,
   "onchain_stale": {
@@ -64,12 +64,6 @@
       "carried_rows": 0,
       "backup_rows": 23,
       "fetched": true
-    },
-    "oc_cost_per_transaction": {
-      "last_real": "2026-12-08",
-      "carried_rows": 0,
-      "backup_rows": 23,
-      "fetched": true
     }
   },
   "btc_bar_anchor": "12:00 UTC (7am CT) \u2014 BTC OHLCV rebucketed from Binance hourly to match the daily model and live view. Macro/on-chain remain calendar-date joined. Equities (MSTR/MSTU) remain exchange-session daily.",
@@ -107,7 +101,7 @@
       "rows": 1157,
       "date_from": "2023-11-01",
       "date_to": "2026-12-31",
-      "checksum_sha256": "29475c1e0c53710d",
+      "checksum_sha256": "099f552a847f1325",
       "qc_passed": true
     },
     "btc_usd_daily": {
